@@ -1,0 +1,3852 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA Windows 12 Concept</title>
+<style>
+/* ============================================================
+   NOVA OS — CSS Variables & Base
+   ============================================================ */
+:root {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f5f5f5;
+  --bg-tertiary: #e5e5e5;
+  --bg-window: #ffffff;
+  --bg-surface: rgba(255,255,255,0.85);
+  --text-primary: #0a0a0a;
+  --text-secondary: #6b6b6b;
+  --text-muted: #999;
+  --border: #e5e5e5;
+  --accent: #0078d4;
+  --accent-hover: #106ebe;
+  --accent-light: rgba(0,120,212,0.12);
+  --success: #107c10;
+  --warning: #ffb900;
+  --error: #d13438;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.18);
+  --taskbar-bg: rgba(255,255,255,0.72);
+  --taskbar-height: 48px;
+  --titlebar-height: 36px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --tr-fast: 120ms cubic-bezier(.2,.8,.2,1);
+  --tr-norm: 220ms cubic-bezier(.2,.8,.2,1);
+  --tr-slow: 360ms cubic-bezier(.2,.8,.2,1);
+  --wallpaper: linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+  --font-main: -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+  --font-mono: "Cascadia Code","Fira Code",Consolas,monospace;
+}
+
+[data-theme="dark"] {
+  --bg-primary: #1f1f1f;
+  --bg-secondary: #2d2d2d;
+  --bg-tertiary: #404040;
+  --bg-window: #252525;
+  --bg-surface: rgba(31,31,31,0.78);
+  --text-primary: #f2f2f2;
+  --text-secondary: #a6a6a6;
+  --text-muted: #777;
+  --border: #3a3a3a;
+  --accent-light: rgba(0,120,212,0.22);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.55);
+  --taskbar-bg: rgba(31,31,31,0.78);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:100%; height:100%; overflow:hidden; }
+body {
+  font-family: var(--font-main);
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-font-smoothing: antialiased;
+  font-size: 14px;
+}
+button { font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; }
+input, textarea, select { font-family:inherit; color:inherit; }
+::-webkit-scrollbar { width:10px; height:10px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg-tertiary); border-radius:5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ============================================================
+   DESKTOP
+   ============================================================ */
+#desktop {
+  position: fixed;
+  inset: 0;
+  bottom: var(--taskbar-height);
+  background: var(--wallpaper);
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+}
+#desktop-icons {
+  position: absolute;
+  top: 20px; left: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 88px);
+  gap: 12px;
+  max-width: 320px;
+}
+.desk-icon {
+  width: 88px;
+  padding: 8px 4px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background var(--tr-fast);
+}
+.desk-icon:hover { background: rgba(255,255,255,0.12); }
+.desk-icon.selected { background: var(--accent-light); outline: 1px solid rgba(255,255,255,0.3); }
+.desk-icon-img {
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34px;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+.desk-icon-label {
+  font-size: 12px;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  text-align: center;
+  word-wrap: break-word;
+  line-height: 1.2;
+}
+
+/* ============================================================
+   TASKBAR
+   ============================================================ */
+#taskbar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: var(--taskbar-height);
+  background: var(--taskbar-bg);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  z-index: 9000;
+  gap: 4px;
+}
+.tb-group { display:flex; align-items:center; gap:2px; }
+.tb-center { flex:1; display:flex; justify-content:center; gap:2px; }
+.tb-right { display:flex; align-items:center; gap:2px; padding-right: 4px; }
+
+.tb-btn {
+  height: 40px;
+  min-width: 40px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  gap: 6px;
+  font-size: 14px;
+  position: relative;
+  transition: background var(--tr-fast);
+  color: var(--text-primary);
+}
+.tb-btn:hover { background: var(--bg-secondary); }
+.tb-btn.active { background: var(--accent-light); }
+.tb-btn.active::after {
+  content:''; position:absolute; bottom:2px; left:50%;
+  transform:translateX(-50%);
+  width:18px; height:2px; border-radius:1px;
+  background: var(--accent);
+}
+.tb-btn.start {
+  font-size: 22px;
+  padding: 0 12px;
+}
+.tb-btn.search {
+  padding: 0 12px;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  min-width: 180px;
+}
+.tb-btn.search .icon { font-size: 16px; }
+.tb-app-icon { font-size: 20px; }
+.tb-app-title { font-size: 12px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+#system-tray {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--tr-fast);
+}
+#system-tray:hover { background: var(--bg-secondary); }
+.tray-icon { font-size: 14px; }
+#clock {
+  display: flex; flex-direction: column;
+  align-items: flex-end;
+  padding: 0 10px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  justify-content: center;
+  transition: background var(--tr-fast);
+  line-height: 1.15;
+  font-size: 11.5px;
+}
+#clock:hover { background: var(--bg-secondary); }
+#clock-time { font-weight: 500; }
+
+/* ============================================================
+   START MENU
+   ============================================================ */
+#start-menu {
+  position: fixed;
+  bottom: calc(var(--taskbar-height) + 12px);
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  width: 620px;
+  height: 680px;
+  max-height: calc(100vh - var(--taskbar-height) - 40px);
+  background: var(--bg-surface);
+  backdrop-filter: blur(30px) saturate(1.5);
+  -webkit-backdrop-filter: blur(30px) saturate(1.5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  z-index: 9500;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--tr-norm), transform var(--tr-norm);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+#start-menu.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+.start-header {
+  padding: 24px 24px 16px;
+}
+.start-search {
+  width: 100%;
+  height: 40px;
+  padding: 0 16px 0 44px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  outline: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'><circle cx='11' cy='11' r='8'/><line x1='21' y1='21' x2='16.65' y2='16.65'/></svg>");
+  background-repeat: no-repeat;
+  background-position: 14px center;
+}
+.start-search:focus { border-color: var(--accent); }
+.start-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 24px 16px;
+}
+.start-section { margin-bottom: 20px; }
+.start-section-title {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; font-weight: 600;
+  margin-bottom: 10px;
+  color: var(--text-primary);
+}
+.start-section-title .link {
+  font-size: 12px; font-weight: 400;
+  color: var(--text-secondary);
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+.start-section-title .link:hover { background: var(--bg-secondary); color: var(--accent); }
+.start-apps-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+.start-app {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 6px;
+  padding: 12px 4px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background var(--tr-fast);
+}
+.start-app:hover { background: var(--bg-secondary); }
+.start-app-icon { font-size: 30px; }
+.start-app-name {
+  font-size: 11.5px;
+  text-align: center;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+.start-footer {
+  padding: 12px 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-surface);
+}
+.user-profile {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.user-profile:hover { background: var(--bg-secondary); }
+.user-avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #764ba2);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  font-weight: 600;
+  font-size: 13px;
+}
+.user-name { font-size: 13px; font-weight: 500; }
+.power-btn {
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-md);
+  font-size: 18px;
+}
+.power-btn:hover { background: var(--bg-secondary); }
+
+/* ============================================================
+   WINDOWS
+   ============================================================ */
+.window {
+  position: absolute;
+  background: var(--bg-window);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  min-width: 320px;
+  min-height: 200px;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  transition: box-shadow var(--tr-fast);
+}
+.window.focused {
+  box-shadow: var(--shadow-lg);
+}
+.window.maximized {
+  border-radius: 0 !important;
+}
+.window.minimized { display: none !important; }
+.window.snap-preview {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+  opacity: 0.6;
+}
+.titlebar {
+  height: var(--titlebar-height);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 0 0 12px;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+  flex-shrink: 0;
+}
+.titlebar-drag {
+  flex: 1;
+  height: 100%;
+  display: flex; align-items: center; gap: 8px;
+  cursor: move;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.titlebar-icon { font-size: 15px; }
+.wc-buttons { display: flex; height: 100%; }
+.wc-btn {
+  width: 46px;
+  height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  border-radius: 0;
+  transition: background var(--tr-fast);
+}
+.wc-btn:hover { background: var(--bg-tertiary); }
+.wc-btn.close:hover { background: var(--error); color: #fff; }
+.window-content {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  background: var(--bg-window);
+}
+.resize-handle {
+  position: absolute;
+  z-index: 10;
+}
+.rh-n { top:-4px; left:0; right:0; height:8px; cursor:n-resize; }
+.rh-s { bottom:-4px; left:0; right:0; height:8px; cursor:s-resize; }
+.rh-e { right:-4px; top:0; bottom:0; width:8px; cursor:e-resize; }
+.rh-w { left:-4px; top:0; bottom:0; width:8px; cursor:w-resize; }
+.rh-ne { top:-4px; right:-4px; width:12px; height:12px; cursor:ne-resize; }
+.rh-nw { top:-4px; left:-4px; width:12px; height:12px; cursor:nw-resize; }
+.rh-se { bottom:-4px; right:-4px; width:12px; height:12px; cursor:se-resize; }
+.rh-sw { bottom:-4px; left:-4px; width:12px; height:12px; cursor:sw-resize; }
+
+/* ============================================================
+   CONTEXT MENU
+   ============================================================ */
+.context-menu {
+  position: fixed;
+  min-width: 220px;
+  background: var(--bg-surface);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 6px;
+  z-index: 10000;
+  font-size: 13px;
+}
+.ctx-item {
+  padding: 8px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 10px;
+  color: var(--text-primary);
+}
+.ctx-item:hover { background: var(--accent-light); color: var(--accent); }
+.ctx-item.disabled { color: var(--text-muted); pointer-events: none; }
+.ctx-sep { height:1px; background: var(--border); margin: 4px 6px; }
+.ctx-item .shortcut { margin-left:auto; font-size: 11px; color: var(--text-muted); }
+
+/* ============================================================
+   APPS — Generic
+   ============================================================ */
+.app-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-secondary);
+  flex-wrap: wrap;
+}
+.app-btn {
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 13px;
+  background: transparent;
+  color: var(--text-primary);
+  transition: background var(--tr-fast);
+  display: flex; align-items: center; gap: 6px;
+}
+.app-btn:hover { background: var(--bg-tertiary); }
+.app-btn.primary { background: var(--accent); color: #fff; }
+.app-btn.primary:hover { background: var(--accent-hover); }
+.app-btn.active { background: var(--accent-light); color: var(--accent); }
+.app-sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+
+/* ============================================================
+   FILE EXPLORER
+   ============================================================ */
+.files-layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  height: 100%;
+}
+.files-sidebar {
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+  padding: 8px;
+  overflow-y: auto;
+}
+.files-nav-item {
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+.files-nav-item:hover { background: var(--bg-tertiary); }
+.files-nav-item.active { background: var(--accent-light); color: var(--accent); font-weight: 500; }
+.files-nav-item .icon { font-size: 16px; }
+.files-nav-sep { height: 1px; background: var(--border); margin: 8px 4px; }
+.files-main {
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.files-pathbar {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-secondary);
+  font-size: 13px;
+  display: flex; align-items: center; gap: 6px;
+  overflow-x: auto;
+}
+.files-pathbar .crumb {
+  padding: 4px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.files-pathbar .crumb:hover { background: var(--bg-tertiary); }
+.files-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+  align-content: start;
+}
+.file-item {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 4px;
+  padding: 10px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  position: relative;
+}
+.file-item:hover { background: var(--bg-secondary); }
+.file-item.selected { background: var(--accent-light); outline: 1px solid var(--accent); }
+.file-item .fi-icon { font-size: 42px; }
+.file-item .fi-name {
+  font-size: 12px;
+  text-align: center;
+  word-break: break-word;
+  line-height: 1.2;
+  max-width: 100%;
+}
+.file-item input.rename-input {
+  width: 90%;
+  font-size: 12px;
+  padding: 2px 4px;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  background: var(--bg-window);
+  text-align: center;
+}
+.files-status {
+  padding: 6px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-secondary);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* ============================================================
+   NOTEPAD
+   ============================================================ */
+.notepad-layout { display: flex; flex-direction: column; height: 100%; }
+.notepad-menu { display: flex; background: var(--bg-secondary); border-bottom: 1px solid var(--border); }
+.notepad-menu-item {
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  position: relative;
+}
+.notepad-menu-item:hover { background: var(--bg-tertiary); }
+.notepad-textarea {
+  flex: 1;
+  width: 100%;
+  padding: 12px;
+  background: var(--bg-window);
+  border: none;
+  outline: none;
+  resize: none;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+.notepad-status {
+  padding: 4px 12px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border);
+  background: var(--bg-secondary);
+  display: flex; justify-content: space-between;
+}
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+.settings-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  height: 100%;
+}
+.settings-sidebar {
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+  padding: 12px 8px;
+  overflow-y: auto;
+}
+.settings-nav-item {
+  padding: 10px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+.settings-nav-item:hover { background: var(--bg-tertiary); }
+.settings-nav-item.active { background: var(--accent-light); color: var(--accent); font-weight: 500; }
+.settings-nav-item .icon { font-size: 18px; }
+.settings-main { padding: 24px 32px; overflow-y: auto; }
+.settings-main h2 { margin-bottom: 20px; font-size: 22px; font-weight: 600; }
+.settings-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin-bottom: 12px;
+}
+.settings-card-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+.settings-card-desc { font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; }
+.settings-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.settings-row:last-child { border-bottom: none; }
+.settings-row-label { font-size: 13px; }
+.settings-row-desc { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+/* Toggle switch */
+.toggle {
+  width: 42px; height: 22px;
+  background: var(--bg-tertiary);
+  border-radius: 11px;
+  position: relative;
+  cursor: pointer;
+  transition: background var(--tr-fast);
+  flex-shrink: 0;
+}
+.toggle::after {
+  content: '';
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 16px; height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  transition: left var(--tr-fast);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+.toggle.on { background: var(--accent); }
+.toggle.on::after { left: 23px; }
+
+/* Accent color swatches */
+.color-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+.color-swatch {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  position: relative;
+}
+.color-swatch:hover { transform: scale(1.08); }
+.color-swatch.selected { border-color: var(--text-primary); }
+.color-swatch.selected::after {
+  content: '✓'; position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+}
+
+/* Wallpaper grid */
+.wallpaper-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.wallpaper-tile {
+  aspect-ratio: 16/10;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  background-size: cover;
+  background-position: center;
+  transition: transform var(--tr-fast);
+}
+.wallpaper-tile:hover { transform: scale(1.03); }
+.wallpaper-tile.selected { border-color: var(--accent); }
+
+/* ============================================================
+   TERMINAL
+   ============================================================ */
+.terminal-layout {
+  height: 100%;
+  background: #0c0c0c;
+  color: #e0e0e0;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  padding: 10px 14px;
+  overflow-y: auto;
+  display: flex; flex-direction: column;
+}
+.term-line { white-space: pre-wrap; word-wrap: break-word; line-height: 1.45; }
+.term-prompt { color: #4ec9b0; }
+.term-path { color: #569cd6; }
+.term-input-line { display: flex; line-height: 1.45; }
+.term-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #e0e0e0;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  margin-left: 4px;
+}
+.term-cmd { color: #dcdcaa; }
+.term-err { color: #f48771; }
+.term-ok { color: #b5cea8; }
+.term-muted { color: #888; }
+
+/* ============================================================
+   CALCULATOR
+   ============================================================ */
+.calc-layout { display: flex; flex-direction: column; height: 100%; background: var(--bg-window); }
+.calc-display {
+  padding: 20px 16px 8px;
+  text-align: right;
+  min-height: 90px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.calc-history { font-size: 13px; color: var(--text-secondary); min-height: 18px; }
+.calc-current { font-size: 38px; font-weight: 300; word-break: break-all; }
+.calc-buttons {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 4px;
+  padding: 4px;
+}
+.calc-btn {
+  background: var(--bg-secondary);
+  border-radius: 4px;
+  font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background var(--tr-fast);
+  color: var(--text-primary);
+}
+.calc-btn:hover { background: var(--bg-tertiary); }
+.calc-btn.op { background: var(--bg-tertiary); font-weight: 500; }
+.calc-btn.eq { background: var(--accent); color: #fff; }
+.calc-btn.eq:hover { background: var(--accent-hover); }
+
+/* ============================================================
+   PAINT
+   ============================================================ */
+.paint-layout { display: flex; flex-direction: column; height: 100%; }
+.paint-tools {
+  display: flex; gap: 4px; align-items: center;
+  padding: 8px 10px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.paint-tool {
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 4px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.paint-tool:hover { background: var(--bg-tertiary); }
+.paint-tool.active { background: var(--accent-light); color: var(--accent); }
+.paint-color {
+  width: 28px; height: 28px;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+.paint-color.active { border-color: var(--text-primary); }
+.paint-size-slider { width: 100px; }
+.paint-canvas-wrap {
+  flex: 1;
+  overflow: auto;
+  background: #808080;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+#paint-canvas {
+  background: #fff;
+  box-shadow: var(--shadow-md);
+  cursor: crosshair;
+}
+
+/* ============================================================
+   TASK MANAGER
+   ============================================================ */
+.tm-layout { display: flex; flex-direction: column; height: 100%; }
+.tm-tabs {
+  display: flex;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+}
+.tm-tab {
+  padding: 10px 16px;
+  cursor: pointer;
+  font-size: 13px;
+  border-bottom: 2px solid transparent;
+}
+.tm-tab:hover { background: var(--bg-tertiary); }
+.tm-tab.active { border-bottom-color: var(--accent); color: var(--accent); font-weight: 500; }
+.tm-content { flex: 1; overflow-y: auto; padding: 12px; }
+.tm-proc-list { width: 100%; border-collapse: collapse; }
+.tm-proc-list th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+}
+.tm-proc-list td {
+  padding: 8px 12px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+.tm-proc-list tr:hover { background: var(--bg-secondary); }
+.tm-proc-list .proc-name { display: flex; align-items: center; gap: 8px; }
+.tm-proc-list .proc-icon { font-size: 16px; }
+.tm-meter { width: 80px; height: 6px; background: var(--bg-tertiary); border-radius: 3px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; }
+.tm-meter-fill { height: 100%; background: var(--accent); transition: width var(--tr-fast); }
+.tm-perf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tm-perf-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+}
+.tm-perf-card h4 { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase; }
+.tm-perf-value { font-size: 24px; font-weight: 600; margin-bottom: 8px; }
+.tm-perf-chart { height: 60px; display: flex; align-items: flex-end; gap: 2px; }
+.tm-perf-bar { flex: 1; background: var(--accent); min-height: 2px; border-radius: 1px; opacity: 0.8; }
+
+/* ============================================================
+   NOTIFICATIONS
+   ============================================================ */
+#notif-center {
+  position: fixed;
+  top: 0; right: 0; bottom: var(--taskbar-height);
+  width: 380px;
+  background: var(--bg-surface);
+  backdrop-filter: blur(30px) saturate(1.4);
+  -webkit-backdrop-filter: blur(30px) saturate(1.4);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  z-index: 9400;
+  transform: translateX(100%);
+  transition: transform var(--tr-norm);
+  display: flex; flex-direction: column;
+}
+#notif-center.open { transform: translateX(0); }
+.nc-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.nc-header h3 { font-size: 16px; font-weight: 600; }
+.nc-body { flex: 1; overflow-y: auto; padding: 12px; }
+.nc-empty { text-align: center; padding: 40px 20px; color: var(--text-secondary); font-size: 13px; }
+.notif-item {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  position: relative;
+}
+.notif-item:hover { border-color: var(--accent); }
+.notif-head { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+.notif-head .icon { font-size: 16px; }
+.notif-title { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+.notif-msg { font-size: 12px; color: var(--text-secondary); line-height: 1.4; }
+.notif-close {
+  position: absolute; top: 8px; right: 8px;
+  width: 22px; height: 22px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 4px;
+  font-size: 14px;
+}
+.notif-close:hover { background: var(--bg-tertiary); }
+
+.nc-quick {
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+.qs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.qs-tile {
+  padding: 12px 8px;
+  background: var(--bg-window);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 6px;
+  cursor: pointer;
+  font-size: 11px;
+  transition: all var(--tr-fast);
+}
+.qs-tile:hover { background: var(--bg-tertiary); }
+.qs-tile.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.qs-tile .icon { font-size: 18px; }
+.qs-slider-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 4px;
+  font-size: 14px;
+}
+.qs-slider-row input[type="range"] { flex: 1; }
+
+/* Toast notifications */
+#toast-container {
+  position: fixed;
+  bottom: calc(var(--taskbar-height) + 12px);
+  right: 12px;
+  display: flex; flex-direction: column; gap: 8px;
+  z-index: 11000;
+  pointer-events: none;
+  max-width: 340px;
+}
+.toast {
+  background: var(--bg-surface);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 12px 16px;
+  min-width: 280px;
+  pointer-events: auto;
+  animation: toastIn 240ms ease-out;
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.toast.closing { animation: toastOut 200ms ease-in forwards; }
+@keyframes toastIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes toastOut { to { transform: translateX(120%); opacity: 0; } }
+.toast-icon { font-size: 20px; flex-shrink: 0; }
+.toast-body { flex: 1; }
+.toast-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.toast-msg { font-size: 12px; color: var(--text-secondary); }
+
+/* ============================================================
+   LOCK SCREEN
+   ============================================================ */
+#lock-screen {
+  position: fixed; inset: 0;
+  background: var(--wallpaper);
+  background-size: cover;
+  z-index: 20000;
+  display: none;
+  align-items: center; justify-content: center;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  cursor: pointer;
+  flex-direction: column;
+}
+#lock-screen.active { display: flex; }
+.lock-time { font-size: 96px; font-weight: 200; letter-spacing: -2px; }
+.lock-date { font-size: 22px; font-weight: 300; margin-top: -8px; margin-bottom: 32px; }
+.lock-user { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.lock-avatar {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #764ba2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px; font-weight: 600;
+  border: 3px solid rgba(255,255,255,0.4);
+}
+.lock-name { font-size: 18px; font-weight: 500; }
+.lock-hint { font-size: 13px; opacity: 0.8; margin-top: 8px; }
+
+/* ============================================================
+   ALT+TAB SWITCHER
+   ============================================================ */
+#alt-tab {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--bg-surface);
+  backdrop-filter: blur(30px) saturate(1.4);
+  -webkit-backdrop-filter: blur(30px) saturate(1.4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-lg);
+  z-index: 12000;
+  display: none;
+  gap: 10px;
+  flex-wrap: wrap;
+  max-width: 80vw;
+  justify-content: center;
+}
+#alt-tab.open { display: flex; }
+.at-item {
+  width: 140px;
+  padding: 10px;
+  border-radius: 8px;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 8px;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+.at-item:hover, .at-item.sel { background: var(--accent-light); border-color: var(--accent); }
+.at-icon { font-size: 38px; }
+.at-name { font-size: 12px; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ============================================================
+   VIRTUAL DESKTOPS / TASK VIEW
+   ============================================================ */
+#task-view {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  z-index: 13000;
+  display: none;
+  flex-direction: column;
+  padding: 40px 32px;
+  color: #fff;
+}
+#task-view.open { display: flex; }
+.tv-desktops {
+  display: flex; gap: 12px;
+  justify-content: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.tv-desktop {
+  width: 180px; height: 110px;
+  background: rgba(255,255,255,0.1);
+  border: 2px solid rgba(255,255,255,0.2);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  position: relative;
+  font-size: 14px;
+}
+.tv-desktop.active { border-color: var(--accent); background: rgba(0,120,212,0.25); }
+.tv-desktop:hover { background: rgba(255,255,255,0.15); }
+.tv-desktop.add { background: rgba(255,255,255,0.05); font-size: 40px; color: rgba(255,255,255,0.7); }
+.tv-desktop.add:hover { background: rgba(255,255,255,0.12); }
+.tv-windows {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+  overflow-y: auto;
+  align-content: start;
+}
+.tv-win {
+  aspect-ratio: 16/10;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px;
+  padding: 10px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.tv-win:hover { background: rgba(255,255,255,0.2); border-color: var(--accent); }
+.tv-win .icon { font-size: 34px; }
+
+/* ============================================================
+   SNAP ZONES
+   ============================================================ */
+#snap-overlay {
+  position: fixed;
+  pointer-events: none;
+  background: var(--accent-light);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-md);
+  z-index: 8999;
+  display: none;
+  transition: all var(--tr-fast);
+}
+
+/* ============================================================
+   POWER MENU
+   ============================================================ */
+#power-menu {
+  position: fixed;
+  background: var(--bg-surface);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 6px;
+  box-shadow: var(--shadow-lg);
+  z-index: 9600;
+  display: none;
+  min-width: 180px;
+}
+#power-menu.open { display: block; }
+
+/* ============================================================
+   SHUTDOWN SCREEN
+   ============================================================ */
+#shutdown-screen {
+  position: fixed; inset: 0;
+  background: #000;
+  color: #fff;
+  z-index: 30000;
+  display: none;
+  align-items: center; justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+  font-size: 16px;
+}
+#shutdown-screen.active { display: flex; }
+.spinner {
+  width: 40px; height: 40px;
+  border: 3px solid rgba(255,255,255,0.2);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Utility */
+.hidden { display: none !important; }
+.no-select { user-select: none; -webkit-user-select: none; }
+input, textarea { user-select: text; -webkit-user-select: text; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     DESKTOP
+     ============================================================ -->
+<div id="desktop">
+  <div id="desktop-icons"></div>
+</div>
+
+<!-- ============================================================
+     WINDOWS CONTAINER
+     ============================================================ -->
+<div id="windows"></div>
+
+<!-- ============================================================
+     SNAP OVERLAY
+     ============================================================ -->
+<div id="snap-overlay"></div>
+
+<!-- ============================================================
+     TASKBAR
+     ============================================================ -->
+<div id="taskbar">
+  <div class="tb-group">
+    <button class="tb-btn start" id="btn-start" title="Start">⊞</button>
+    <button class="tb-btn search" id="btn-search">
+      <span class="icon">🔍</span>
+      <span>Search apps, files, settings...</span>
+    </button>
+  </div>
+  <div class="tb-center" id="tb-apps"></div>
+  <div class="tb-right">
+    <div id="system-tray" title="Quick settings">
+      <span class="tray-icon" id="tray-wifi">📶</span>
+      <span class="tray-icon" id="tray-vol">🔊</span>
+      <span class="tray-icon" id="tray-bat">🔋</span>
+    </div>
+    <div id="clock" title="Calendar">
+      <div id="clock-time">--:--</div>
+      <div id="clock-date">--</div>
+    </div>
+    <button class="tb-btn" id="btn-notif" title="Notifications">🔔</button>
+    <button class="tb-btn" id="btn-taskview" title="Task View (Win+Tab)">▦</button>
+    <button class="tb-btn" id="btn-fs" title="Fullscreen (F11)">⛶</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     START MENU
+     ============================================================ -->
+<div id="start-menu">
+  <div class="start-header">
+    <input type="text" class="start-search" id="start-search" placeholder="Type to search...">
+  </div>
+  <div class="start-body" id="start-body">
+    <div class="start-section">
+      <div class="start-section-title">
+        <span>Pinned</span>
+        <span class="link" id="start-all-apps">All apps ›</span>
+      </div>
+      <div class="start-apps-grid" id="start-pinned"></div>
+    </div>
+    <div class="start-section">
+      <div class="start-section-title"><span>Recommended</span></div>
+      <div class="start-apps-grid" id="start-recommended"></div>
+    </div>
+  </div>
+  <div class="start-footer">
+    <div class="user-profile">
+      <div class="user-avatar">U</div>
+      <div class="user-name">User</div>
+    </div>
+    <button class="power-btn" id="btn-power" title="Power">⏻</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     POWER MENU
+     ============================================================ -->
+<div id="power-menu">
+  <div class="ctx-item" data-action="sleep"><span>🌙</span>Sleep</div>
+  <div class="ctx-item" data-action="lock"><span>🔒</span>Lock</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" data-action="restart"><span>🔄</span>Restart</div>
+  <div class="ctx-item" data-action="shutdown"><span>⏻</span>Shut down</div>
+</div>
+
+<!-- ============================================================
+     NOTIFICATION CENTER
+     ============================================================ -->
+<div id="notif-center">
+  <div class="nc-header">
+    <h3>Notifications</h3>
+    <button class="app-btn" id="btn-clear-notifs">Clear all</button>
+  </div>
+  <div class="nc-body" id="nc-body">
+    <div class="nc-empty">No new notifications</div>
+  </div>
+  <div class="nc-quick">
+    <div class="qs-grid" id="qs-grid">
+      <div class="qs-tile on" data-qs="wifi"><span class="icon">📶</span>Wi-Fi</div>
+      <div class="qs-tile on" data-qs="bt"><span class="icon">📡</span>Bluetooth</div>
+      <div class="qs-tile" data-qs="airplane"><span class="icon">✈️</span>Airplane</div>
+      <div class="qs-tile" data-qs="night"><span class="icon">🌙</span>Night light</div>
+      <div class="qs-tile" data-qs="focus"><span class="icon">🔕</span>Focus</div>
+      <div class="qs-tile" data-qs="accessibility"><span class="icon">♿</span>Accessibility</div>
+    </div>
+    <div class="qs-slider-row">
+      <span>🔆</span>
+      <input type="range" id="qs-brightness" min="30" max="100" value="100">
+    </div>
+    <div class="qs-slider-row">
+      <span>🔊</span>
+      <input type="range" id="qs-volume" min="0" max="100" value="70">
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     ALT+TAB SWITCHER
+     ============================================================ -->
+<div id="alt-tab"></div>
+
+<!-- ============================================================
+     TASK VIEW (Virtual Desktops)
+     ============================================================ -->
+<div id="task-view">
+  <div class="tv-desktops" id="tv-desktops"></div>
+  <div class="tv-windows" id="tv-windows"></div>
+</div>
+
+<!-- ============================================================
+     LOCK SCREEN
+     ============================================================ -->
+<div id="lock-screen">
+  <div class="lock-time" id="lock-time">--:--</div>
+  <div class="lock-date" id="lock-date">--</div>
+  <div class="lock-user">
+    <div class="lock-avatar">U</div>
+    <div class="lock-name">User</div>
+    <div class="lock-hint">Click anywhere to unlock</div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SHUTDOWN SCREEN
+     ============================================================ -->
+<div id="shutdown-screen">
+  <div class="spinner"></div>
+  <div id="shutdown-msg">Shutting down...</div>
+</div>
+
+<!-- ============================================================
+     TOAST CONTAINER
+     ============================================================ -->
+<div id="toast-container"></div>
+
+<!-- ============================================================
+     CONTEXT MENU
+     ============================================================ -->
+<div class="context-menu hidden" id="context-menu"></div>
+
+<script>
+/* ============================================================
+   NOVA WINDOWS 12 CONCEPT — Full JS Implementation
+   Modular architecture inside a single file.
+   ============================================================ */
+'use strict';
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+const $ = (sel, ctx = document) => ctx.querySelector(sel);
+const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+const el = (tag, props = {}, children = []) => {
+  const e = document.createElement(tag);
+  for (const k in props) {
+    if (k === 'class') e.className = props[k];
+    else if (k === 'style' && typeof props[k] === 'object') Object.assign(e.style, props[k]);
+    else if (k.startsWith('on') && typeof props[k] === 'function') e.addEventListener(k.slice(2).toLowerCase(), props[k]);
+    else if (k === 'html') e.innerHTML = props[k];
+    else if (k === 'text') e.textContent = props[k];
+    else e.setAttribute(k, props[k]);
+  }
+  children.forEach(c => {
+    if (c == null) return;
+    if (typeof c === 'string') e.appendChild(document.createTextNode(c));
+    else e.appendChild(c);
+  });
+  return e;
+};
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const uid = () => 'w' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
+const fmtTime = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const fmtDate = (d) => d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+const fmtDateLong = (d) => d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ============================================================
+   STORAGE (localStorage wrapper)
+   ============================================================ */
+const Storage = {
+  get(key, def) {
+    try {
+      const v = localStorage.getItem('nova.' + key);
+      return v == null ? def : JSON.parse(v);
+    } catch (e) { return def; }
+  },
+  set(key, val) {
+    try { localStorage.setItem('nova.' + key, JSON.stringify(val)); }
+    catch (e) { console.warn('Storage write failed:', e); }
+  },
+  remove(key) {
+    try { localStorage.removeItem('nova.' + key); } catch (e) {}
+  }
+};
+
+/* ============================================================
+   OS CORE STATE
+   ============================================================ */
+const OS = {
+  theme: Storage.get('theme', 'light'),
+  accent: Storage.get('accent', '#0078d4'),
+  wallpaper: Storage.get('wallpaper', 'linear-gradient(135deg,#667eea 0%,#764ba2 100%)'),
+  brightness: Storage.get('brightness', 100),
+  volume: Storage.get('volume', 70),
+  wifi: Storage.get('wifi', true),
+  bluetooth: Storage.get('bluetooth', true),
+  airplane: Storage.get('airplane', false),
+  nightLight: Storage.get('nightLight', false),
+  focus: Storage.get('focus', false),
+  animations: Storage.get('animations', true),
+  transparency: Storage.get('transparency', true),
+  desktops: [ { id: 'd1', name: 'Desktop 1' }, { id: 'd2', name: 'Desktop 2' }, { id: 'd3', name: 'Desktop 3' } ],
+  currentDesktop: 0,
+  windows: new Map(),
+  windowOrder: [],
+  nextZ: 100,
+  startOpen: false,
+  notifCenterOpen: false,
+  taskViewOpen: false,
+  notifications: [],
+  quickSettings: Storage.get('quickSettings', {
+    wifi: true, bluetooth: true, airplane: false, night: false, focus: false, accessibility: false
+  }),
+};
+
+/* ============================================================
+   APP REGISTRY
+   ============================================================ */
+const APPS = {
+  files:      { id: 'files',      name: 'Files',          icon: '📁', pinned: true,  desk: true,  builder: buildFilesApp },
+  notepad:    { id: 'notepad',    name: 'Notepad',        icon: '📝', pinned: true,  desk: true,  builder: buildNotepadApp },
+  settings:   { id: 'settings',   name: 'Settings',       icon: '⚙️', pinned: true,  desk: false, builder: buildSettingsApp },
+  terminal:   { id: 'terminal',   name: 'Terminal',       icon: '⬛', pinned: true,  desk: true,  builder: buildTerminalApp },
+  calculator: { id: 'calculator', name: 'Calculator',     icon: '🧮', pinned: true,  desk: true,  builder: buildCalculatorApp },
+  paint:      { id: 'paint',      name: 'Paint',          icon: '🎨', pinned: true,  desk: true,  builder: buildPaintApp },
+  taskmgr:    { id: 'taskmgr',    name: 'Task Manager',   icon: '📊', pinned: true,  desk: true,  builder: buildTaskManagerApp },
+  photos:     { id: 'photos',     name: 'Photos',         icon: '🖼️', pinned: true,  desk: false, builder: buildPhotosApp },
+  about:      { id: 'about',      name: 'About NOVA',     icon: 'ℹ️', pinned: false, desk: false, builder: buildAboutApp },
+};
+
+/* ============================================================
+   VIRTUAL FILE SYSTEM (in-memory, persisted)
+   ============================================================ */
+const FS_DEFAULT = {
+  'Desktop': {
+    'Welcome.txt': { type: 'file', content: 'Welcome to NOVA Windows 12 Concept!\n\nThis is a simulated OS running in your browser.\nTry the apps, right-click the desktop, and explore.\n\n- Open Terminal and type "help"\n- Customize Settings → Personalization\n- Use Alt+Tab to switch windows\n', size: 198, created: Date.now(), modified: Date.now() },
+    'Notes.txt': { type: 'file', content: 'My notes go here.', size: 19, created: Date.now(), modified: Date.now() },
+  },
+  'Documents': {
+    'Readme.md': { type: 'file', content: '# NOVA OS\n\nDocumentation file.', size: 34, created: Date.now(), modified: Date.now() },
+    'Projects': { type: 'folder' },
+  },
+  'Downloads': {},
+  'Pictures': {
+    'Sample': { type: 'folder' },
+  },
+  'Videos': {},
+  'Music': {},
+};
+let FS = Storage.get('fs', null);
+if (!FS) { FS = JSON.parse(JSON.stringify(FS_DEFAULT)); Storage.set('fs', FS); }
+
+function fsGet(path) {
+  const parts = path.split('/').filter(Boolean);
+  let node = FS;
+  for (const p of parts) {
+    if (!node || node.type === 'file') return null;
+    node = node[p];
+    if (node === undefined) return null;
+  }
+  return node;
+}
+function fsSet(path, value) {
+  const parts = path.split('/').filter(Boolean);
+  const name = parts.pop();
+  let node = FS;
+  for (const p of parts) {
+    if (!node[p] || node[p].type === 'file') node[p] = { type: 'folder' };
+    node = node[p];
+  }
+  if (value === null) delete node[name];
+  else node[name] = value;
+  Storage.set('fs', FS);
+}
+function fsList(path) {
+  const node = fsGet(path);
+  if (!node) return [];
+  const result = [];
+  for (const name in node) {
+    const item = node[name];
+    result.push({
+      name,
+      type: item.type || 'folder',
+      size: item.size || 0,
+      created: item.created || Date.now(),
+      modified: item.modified || Date.now(),
+      content: item.content
+    });
+  }
+  return result;
+}
+function fsPath(parent, name) {
+  return (parent.endsWith('/') ? parent : parent + '/') + name;
+}
+
+/* ============================================================
+   THEME MANAGER
+   ============================================================ */
+const Theme = {
+  apply() {
+    document.documentElement.setAttribute('data-theme', OS.theme);
+    document.documentElement.style.setProperty('--accent', OS.accent);
+    document.documentElement.style.setProperty('--accent-hover', this.shade(OS.accent, -15));
+    document.documentElement.style.setProperty('--accent-light', this.rgba(OS.accent, 0.15));
+    document.getElementById('desktop').style.background = OS.wallpaper;
+    document.getElementById('desktop').style.backgroundSize = 'cover';
+    document.getElementById('desktop').style.backgroundPosition = 'center';
+    document.body.style.filter = `brightness(${OS.brightness / 100})`;
+    if (OS.nightLight) {
+      document.body.style.filter += ' sepia(0.25) saturate(1.1)';
+    }
+    $('#lock-screen').style.background = OS.wallpaper;
+    $('#lock-screen').style.backgroundSize = 'cover';
+  },
+  shade(hex, pct) {
+    const n = parseInt(hex.slice(1), 16);
+    let r = (n >> 16) + Math.round(2.55 * pct);
+    let g = ((n >> 8) & 0xff) + Math.round(2.55 * pct);
+    let b = (n & 0xff) + Math.round(2.55 * pct);
+    r = clamp(r, 0, 255); g = clamp(g, 0, 255); b = clamp(b, 0, 255);
+    return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
+  },
+  rgba(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${(n >> 16) & 0xff}, ${(n >> 8) & 0xff}, ${n & 0xff}, ${a})`;
+  },
+  setTheme(t) { OS.theme = t; Storage.set('theme', t); this.apply(); Toast.show('Theme changed', `Switched to ${t} mode`, '🎨'); },
+  setAccent(c) { OS.accent = c; Storage.set('accent', c); this.apply(); Toast.show('Accent color', 'Updated successfully', '🎨'); },
+  setWallpaper(w) { OS.wallpaper = w; Storage.set('wallpaper', w); this.apply(); Toast.show('Wallpaper', 'Updated successfully', '🖼️'); },
+  setBrightness(v) { OS.brightness = v; Storage.set('brightness', v); this.apply(); },
+  toggleNightLight() { OS.nightLight = !OS.nightLight; Storage.set('nightLight', OS.nightLight); this.apply(); Toast.show('Night light', OS.nightLight ? 'Enabled' : 'Disabled', '🌙'); }
+};
+
+/* ============================================================
+   WINDOW MANAGER
+   ============================================================ */
+const Windows = {
+  create(appId, opts = {}) {
+    const app = APPS[appId];
+    if (!app) { console.warn('Unknown app:', appId); return null; }
+
+    const id = uid();
+    const width = opts.width || 820;
+    const height = opts.height || 560;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight - 48;
+    const x = opts.x != null ? opts.x : Math.max(20, (vw - width) / 2 + (Math.random() * 40 - 20));
+    const y = opts.y != null ? opts.y : Math.max(20, (vh - height) / 2 + (Math.random() * 40 - 20));
+
+    const win = el('div', { class: 'window', id }, [
+      el('div', { class: 'titlebar' }, [
+        el('div', { class: 'titlebar-drag' }, [
+          el('span', { class: 'titlebar-icon', text: app.icon }),
+          el('span', { class: 'titlebar-text', text: opts.title || app.name })
+        ]),
+        el('div', { class: 'wc-buttons' }, [
+          el('button', { class: 'wc-btn minimize', text: '─', title: 'Minimize', onclick: () => this.minimize(id) }),
+          el('button', { class: 'wc-btn maximize', text: '□', title: 'Maximize', onclick: () => this.toggleMaximize(id) }),
+          el('button', { class: 'wc-btn close', text: '✕', title: 'Close', onclick: () => this.close(id) })
+        ])
+      ]),
+      el('div', { class: 'window-content' }),
+      ...['n','s','e','w','ne','nw','se','sw'].map(d => el('div', { class: `resize-handle rh-${d}`, 'data-dir': d }))
+    ]);
+
+    $('#windows').appendChild(win);
+    const content = win.querySelector('.window-content');
+
+    const state = {
+      id, appId,
+      title: opts.title || app.name,
+      icon: app.icon,
+      x, y, width, height,
+      prevBounds: null,
+      maximized: false,
+      minimized: false,
+      element: win,
+      content,
+      desktop: OS.currentDesktop,
+      instance: null
+    };
+    OS.windows.set(id, state);
+    OS.windowOrder.push(id);
+
+    // Build app content
+    try {
+      state.instance = app.builder(content, state) || {};
+    } catch (e) {
+      console.error('App build error:', appId, e);
+      content.innerHTML = `<div style="padding:20px;color:var(--error)">Failed to load ${app.name}: ${escapeHtml(e.message)}</div>`;
+      state.instance = {};
+    }
+
+    this._applyBounds(state);
+    this.focus(id);
+    this._setupDrag(state);
+    this._setupResize(state);
+    this._setupSnap(state);
+    Taskbar.render();
+    if (state.instance && state.instance.onOpen) state.instance.onOpen();
+    return state;
+  },
+
+  _applyBounds(s) {
+    s.element.style.left = s.x + 'px';
+    s.element.style.top = s.y + 'px';
+    s.element.style.width = s.width + 'px';
+    s.element.style.height = s.height + 'px';
+  },
+
+  focus(id) {
+    const s = OS.windows.get(id);
+    if (!s) return;
+    OS.windows.forEach(w => w.element.classList.remove('focused'));
+    s.element.classList.add('focused');
+    OS.nextZ++;
+    s.element.style.zIndex = OS.nextZ;
+    // Move to top of order
+    OS.windowOrder = OS.windowOrder.filter(i => i !== id);
+    OS.windowOrder.push(id);
+    Taskbar.render();
+  },
+
+  minimize(id) {
+    const s = OS.windows.get(id);
+    if (!s) return;
+    s.minimized = true;
+    s.element.classList.add('minimized');
+    Taskbar.render();
+    // Focus next window
+    const visible = OS.windowOrder.filter(i => {
+      const w = OS.windows.get(i);
+      return w && !w.minimized;
+    });
+    if (visible.length > 0) this.focus(visible[visible.length - 1]);
+  },
+
+  restore(id) {
+    const s = OS.windows.get(id);
+    if (!s) return;
+    s.minimized = false;
+    s.element.classList.remove('minimized');
+    this.focus(id);
+  },
+
+  toggleMaximize(id) {
+    const s = OS.windows.get(id);
+    if (!s) return;
+    if (s.maximized) {
+      if (s.prevBounds) {
+        s.x = s.prevBounds.x; s.y = s.prevBounds.y;
+        s.width = s.prevBounds.width; s.height = s.prevBounds.height;
+      }
+      s.maximized = false;
+      s.element.classList.remove('maximized');
+    } else {
+      s.prevBounds = { x: s.x, y: s.y, width: s.width, height: s.height };
+      const vw = window.innerWidth;
+      const vh = window.innerHeight - 48;
+      s.x = 0; s.y = 0; s.width = vw; s.height = vh;
+      s.maximized = true;
+      s.element.classList.add('maximized');
+    }
+    this._applyBounds(s);
+    if (s.instance && s.instance.onResize) s.instance.onResize();
+  },
+
+  close(id) {
+    const s = OS.windows.get(id);
+    if (!s) return;
+    if (s.instance && s.instance.onClose) { try { s.instance.onClose(); } catch(e) {} }
+    s.element.remove();
+    OS.windows.delete(id);
+    OS.windowOrder = OS.windowOrder.filter(i => i !== id);
+    Taskbar.render();
+  },
+
+  findByAppId(appId) {
+    for (const [id, s] of OS.windows) {
+      if (s.appId === appId) return s;
+    }
+    return null;
+  },
+
+  openOrFocus(appId, opts) {
+    const existing = this.findByAppId(appId);
+    if (existing) {
+      if (existing.minimized) this.restore(existing.id);
+      else this.focus(existing.id);
+      return existing;
+    }
+    return this.create(appId, opts);
+  },
+
+  _setupDrag(s) {
+    const bar = s.element.querySelector('.titlebar-drag');
+    let dragging = false, sx, sy, ox, oy;
+    const onMove = (e) => {
+      if (!dragging) return;
+      const dx = (e.clientX || e.touches?.[0]?.clientX || 0) - sx;
+      const dy = (e.clientY || e.touches?.[0]?.clientY || 0) - sy;
+      s.x = clamp(ox + dx, -s.width + 80, window.innerWidth - 80);
+      s.y = clamp(oy + dy, 0, window.innerHeight - 100);
+      s.element.style.left = s.x + 'px';
+      s.element.style.top = s.y + 'px';
+      this._checkSnapZones(s, e);
+    };
+    const onUp = () => {
+      dragging = false;
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+      document.removeEventListener('touchmove', onMove);
+      document.removeEventListener('touchend', onUp);
+      this._applySnap(s);
+    };
+    bar.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.wc-buttons')) return;
+      if (s.maximized) {
+        // Unmaximize on drag
+        const vw = window.innerWidth;
+        s.prevBounds = { x: s.x, y: s.y, width: s.width, height: s.height };
+        s.width = Math.min(s.prevBounds.width, vw * 0.7);
+        s.height = s.prevBounds.height;
+        s.x = e.clientX - s.width / 2;
+        s.y = 0;
+        s.maximized = false;
+        s.element.classList.remove('maximized');
+        this._applyBounds(s);
+      }
+      dragging = true;
+      sx = e.clientX; sy = e.clientY;
+      ox = s.x; oy = s.y;
+      this.focus(s.id);
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+    });
+    bar.addEventListener('dblclick', (e) => {
+      if (e.target.closest('.wc-buttons')) return;
+      this.toggleMaximize(s.id);
+    });
+  },
+
+  _setupResize(s) {
+    s.element.querySelectorAll('.resize-handle').forEach(h => {
+      const dir = h.dataset.dir;
+      let resizing = false, sx, sy, ob;
+      const onMove = (e) => {
+        if (!resizing) return;
+        const dx = e.clientX - sx;
+        const dy = e.clientY - sy;
+        let { x, y, width, height } = ob;
+        if (dir.includes('e')) width = Math.max(320, ob.width + dx);
+        if (dir.includes('s')) height = Math.max(200, ob.height + dy);
+        if (dir.includes('w')) {
+          const nw = Math.max(320, ob.width - dx);
+          x = ob.x + (ob.width - nw); width = nw;
+        }
+        if (dir.includes('n')) {
+          const nh = Math.max(200, ob.height - dy);
+          y = ob.y + (ob.height - nh); height = nh;
+        }
+        s.x = x; s.y = y; s.width = width; s.height = height;
+        this._applyBounds(s);
+        if (s.instance && s.instance.onResize) s.instance.onResize();
+      };
+      const onUp = () => {
+        resizing = false;
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+      };
+      h.addEventListener('mousedown', (e) => {
+        e.stopPropagation();
+        resizing = true;
+        sx = e.clientX; sy = e.clientY;
+        ob = { x: s.x, y: s.y, width: s.width, height: s.height };
+        this.focus(s.id);
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+      });
+    });
+  },
+
+  snapZones: [],
+  _checkSnapZones(s, e) {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight - 48;
+    const mx = e.clientX, my = e.clientY;
+    const overlay = $('#snap-overlay');
+    let zone = null;
+
+    if (mx <= 4) zone = { x: 0, y: 0, w: vw / 2, h: vh };
+    else if (mx >= vw - 4) zone = { x: vw / 2, y: 0, w: vw / 2, h: vh };
+    else if (my <= 4) zone = { x: 0, y: 0, w: vw, h: vh };
+    else if (mx <= 40 && my <= 40) zone = { x: 0, y: 0, w: vw / 2, h: vh / 2 };
+    else if (mx >= vw - 40 && my <= 40) zone = { x: vw / 2, y: 0, w: vw / 2, h: vh / 2 };
+    else if (mx <= 40 && my >= vh - 40) zone = { x: 0, y: vh / 2, w: vw / 2, h: vh / 2 };
+    else if (mx >= vw - 40 && my >= vh - 40) zone = { x: vw / 2, y: vh / 2, w: vw / 2, h: vh / 2 };
+
+    if (zone) {
+      s._pendingSnap = zone;
+      overlay.style.display = 'block';
+      overlay.style.left = zone.x + 'px';
+      overlay.style.top = zone.y + 'px';
+      overlay.style.width = zone.w + 'px';
+      overlay.style.height = zone.h + 'px';
+    } else {
+      s._pendingSnap = null;
+      overlay.style.display = 'none';
+    }
+  },
+
+  _applySnap(s) {
+    $('#snap-overlay').style.display = 'none';
+    if (s._pendingSnap) {
+      const z = s._pendingSnap;
+      s.prevBounds = { x: s.x, y: s.y, width: s.width, height: s.height };
+      s.x = z.x; s.y = z.y; s.width = z.w; s.height = z.h;
+      s.maximized = (z.w === window.innerWidth && z.h === window.innerHeight - 48);
+      if (s.maximized) s.element.classList.add('maximized');
+      else s.element.classList.remove('maximized');
+      this._applyBounds(s);
+      if (s.instance && s.instance.onResize) s.instance.onResize();
+      s._pendingSnap = null;
+    }
+  },
+
+  snap(id, zone) {
+    const s = OS.windows.get(id);
+    if (!s) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight - 48;
+    s.prevBounds = { x: s.x, y: s.y, width: s.width, height: s.height };
+    const z = {
+      left:    { x: 0, y: 0, w: vw / 2, h: vh },
+      right:   { x: vw / 2, y: 0, w: vw / 2, h: vh },
+      max:     { x: 0, y: 0, w: vw, h: vh },
+      tl:      { x: 0, y: 0, w: vw / 2, h: vh / 2 },
+      tr:      { x: vw / 2, y: 0, w: vw / 2, h: vh / 2 },
+      bl:      { x: 0, y: vh / 2, w: vw / 2, h: vh / 2 },
+      br:      { x: vw / 2, y: vh / 2, w: vw / 2, h: vh / 2 }
+    }[zone];
+    if (!z) return;
+    s.x = z.x; s.y = z.y; s.width = z.w; s.height = z.h;
+    s.maximized = (zone === 'max');
+    if (s.maximized) s.element.classList.add('maximized');
+    else s.element.classList.remove('maximized');
+    this._applyBounds(s);
+    if (s.instance && s.instance.onResize) s.instance.onResize();
+  },
+
+  restoreAll() {
+    OS.windows.forEach(s => {
+      if (s.minimized) this.restore(s.id);
+    });
+  },
+
+  minimizeAll() {
+    OS.windows.forEach(s => this.minimize(s.id));
+  }
+};
+
+/* ============================================================
+   TASKBAR
+   ============================================================ */
+const Taskbar = {
+  render() {
+    const container = $('#tb-apps');
+    container.innerHTML = '';
+    // Pinned apps always visible
+    const pinned = ['files', 'notepad', 'settings', 'terminal'];
+    pinned.forEach(appId => {
+      const app = APPS[appId];
+      const openWin = Windows.findByAppId(appId);
+      const btn = el('button', {
+        class: 'tb-btn' + (openWin && !openWin.minimized ? ' active' : ''),
+        title: app.name,
+        onclick: () => {
+          if (openWin) {
+            if (openWin.minimized) Windows.restore(openWin.id);
+            else if (OS.windowOrder[OS.windowOrder.length - 1] === openWin.id) Windows.minimize(openWin.id);
+            else Windows.focus(openWin.id);
+          } else {
+            Windows.create(appId);
+          }
+        }
+      }, [
+        el('span', { class: 'tb-app-icon', text: app.icon })
+      ]);
+      container.appendChild(btn);
+    });
+    // Running windows that aren't pinned
+    OS.windows.forEach(s => {
+      if (pinned.includes(s.appId)) return;
+      const btn = el('button', {
+        class: 'tb-btn' + (!s.minimized ? ' active' : ''),
+        title: s.title,
+        onclick: () => {
+          if (s.minimized) Windows.restore(s.id);
+          else if (OS.windowOrder[OS.windowOrder.length - 1] === s.id) Windows.minimize(s.id);
+          else Windows.focus(s.id);
+        }
+      }, [
+        el('span', { class: 'tb-app-icon', text: s.icon }),
+        el('span', { class: 'tb-app-title', text: s.title })
+      ]);
+      container.appendChild(btn);
+    });
+  }
+};
+
+/* ============================================================
+   START MENU
+   ============================================================ */
+const StartMenu = {
+  toggle() { OS.startOpen ? this.close() : this.open(); },
+  open() {
+    OS.startOpen = true;
+    $('#start-menu').classList.add('open');
+    this.render();
+    $('#start-search').value = '';
+    $('#start-search').focus();
+    $('#power-menu').classList.remove('open');
+  },
+  close() {
+    OS.startOpen = false;
+    $('#start-menu').classList.remove('open');
+  },
+  render(filter = '') {
+    const pinned = $('#start-pinned');
+    const recommended = $('#start-recommended');
+    pinned.innerHTML = '';
+    recommended.innerHTML = '';
+    const filterLower = filter.toLowerCase();
+    Object.values(APPS).forEach(app => {
+      if (filter && !app.name.toLowerCase().includes(filterLower)) return;
+      if (!filter && app.pinned) pinned.appendChild(this._makeAppTile(app));
+      recommended.appendChild(this._makeAppTile(app));
+    });
+    if (filter) {
+      // Show as search results
+      pinned.parentElement.parentElement.querySelector('.start-section-title span').textContent = 'Search Results';
+    } else {
+      pinned.parentElement.parentElement.querySelector('.start-section-title span').textContent = 'Pinned';
+    }
+  },
+  _makeAppTile(app) {
+    return el('div', { class: 'start-app', onclick: () => { Windows.openOrFocus(app.id); this.close(); } }, [
+      el('div', { class: 'start-app-icon', text: app.icon }),
+      el('div', { class: 'start-app-name', text: app.name })
+    ]);
+  }
+};
+
+/* ============================================================
+   DESKTOP
+   ============================================================ */
+const Desktop = {
+  render() {
+    const container = $('#desktop-icons');
+    container.innerHTML = '';
+    const deskApps = Object.values(APPS).filter(a => a.desk);
+    deskApps.forEach(app => {
+      const icon = el('div', {
+        class: 'desk-icon',
+        ondblclick: () => Windows.openOrFocus(app.id),
+        onclick: (e) => {
+          $$('.desk-icon').forEach(i => i.classList.remove('selected'));
+          icon.classList.add('selected');
+          e.stopPropagation();
+        }
+      }, [
+        el('div', { class: 'desk-icon-img', text: app.icon }),
+        el('div', { class: 'desk-icon-label', text: app.name })
+      ]);
+      container.appendChild(icon);
+    });
+  },
+  showContextMenu(x, y) {
+    ContextMenu.show(x, y, [
+      { label: '🔄 Refresh', action: () => { this.render(); Toast.show('Desktop', 'Refreshed', '🔄'); } },
+      { type: 'sep' },
+      { label: '📁 New Folder', action: () => {
+        const name = prompt('Folder name:', 'New Folder');
+        if (name) { fsSet(fsPath('Desktop', name), { type: 'folder' }); this.render(); Toast.show('Desktop', `Created "${name}"`, '📁'); }
+      }},
+      { label: '📝 New Text File', action: () => {
+        const name = prompt('File name:', 'New file.txt');
+        if (name) { fsSet(fsPath('Desktop', name), { type: 'file', content: '', size: 0, created: Date.now(), modified: Date.now() }); this.render(); Toast.show('Desktop', `Created "${name}"`, '📝'); }
+      }},
+      { type: 'sep' },
+      { label: '🖼️ Personalize', action: () => Windows.openOrFocus('settings', { section: 'personalization' }) },
+      { label: '⚙️ Display Settings', action: () => Windows.openOrFocus('settings', { section: 'display' }) },
+      { label: '⬛ Open Terminal', action: () => Windows.openOrFocus('terminal') }
+    ]);
+  }
+};
+
+/* ============================================================
+   CONTEXT MENU
+   ============================================================ */
+const ContextMenu = {
+  show(x, y, items) {
+    const m = $('#context-menu');
+    m.innerHTML = '';
+    items.forEach(it => {
+      if (it.type === 'sep') m.appendChild(el('div', { class: 'ctx-sep' }));
+      else {
+        const el0 = el('div', {
+          class: 'ctx-item' + (it.disabled ? ' disabled' : ''),
+          onclick: () => { if (!it.disabled) { it.action?.(); this.hide(); } }
+        }, [el('span', { text: it.label })]);
+        if (it.shortcut) el0.appendChild(el('span', { class: 'shortcut', text: it.shortcut }));
+        m.appendChild(el0);
+      }
+    });
+    m.classList.remove('hidden');
+    const rect = m.getBoundingClientRect();
+    const vw = window.innerWidth, vh = window.innerHeight;
+    m.style.left = (x + rect.width > vw ? vw - rect.width - 4 : x) + 'px';
+    m.style.top = (y + rect.height > vh ? vh - rect.height - 4 : y) + 'px';
+  },
+  hide() { $('#context-menu').classList.add('hidden'); }
+};
+
+/* ============================================================
+   NOTIFICATIONS / TOAST
+   ============================================================ */
+const Toast = {
+  show(title, msg, icon = '🔔') {
+    const t = el('div', { class: 'toast' }, [
+      el('div', { class: 'toast-icon', text: icon }),
+      el('div', { class: 'toast-body' }, [
+        el('div', { class: 'toast-title', text: title }),
+        el('div', { class: 'toast-msg', text: msg })
+      ])
+    ]);
+    $('#toast-container').appendChild(t);
+    setTimeout(() => {
+      t.classList.add('closing');
+      setTimeout(() => t.remove(), 220);
+    }, 3800);
+  }
+};
+
+const Notifications = {
+  add(title, msg, icon = '🔔') {
+    const n = { id: uid(), title, msg, icon, time: Date.now() };
+    OS.notifications.unshift(n);
+    if (OS.notifications.length > 50) OS.notifications.pop();
+    this.render();
+    Toast.show(title, msg, icon);
+  },
+  render() {
+    const body = $('#nc-body');
+    body.innerHTML = '';
+    if (OS.notifications.length === 0) {
+      body.appendChild(el('div', { class: 'nc-empty', text: 'No new notifications' }));
+      return;
+    }
+    OS.notifications.forEach(n => {
+      const item = el('div', { class: 'notif-item' }, [
+        el('div', { class: 'notif-head' }, [
+          el('span', { class: 'icon', text: n.icon }),
+          el('span', { text: new Date(n.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })
+        ]),
+        el('div', { class: 'notif-title', text: n.title }),
+        el('div', { class: 'notif-msg', text: n.msg }),
+        el('button', { class: 'notif-close', text: '✕', onclick: (e) => { e.stopPropagation(); this.remove(n.id); } })
+      ]);
+      body.appendChild(item);
+    });
+  },
+  remove(id) {
+    OS.notifications = OS.notifications.filter(n => n.id !== id);
+    this.render();
+  },
+  clear() {
+    OS.notifications = [];
+    this.render();
+    Toast.show('Notifications', 'All cleared', '🔔');
+  },
+  toggleCenter() {
+    OS.notifCenterOpen = !OS.notifCenterOpen;
+    $('#notif-center').classList.toggle('open', OS.notifCenterOpen);
+  }
+};
+
+/* ============================================================
+   CLOCK
+   ============================================================ */
+function updateClock() {
+  const d = new Date();
+  $('#clock-time').textContent = fmtTime(d);
+  $('#clock-date').textContent = fmtDate(d);
+  if ($('#lock-screen').classList.contains('active')) {
+    $('#lock-time').textContent = fmtTime(d);
+    $('#lock-date').textContent = fmtDateLong(d);
+  }
+}
+
+/* ============================================================
+   ALT+TAB
+   ============================================================ */
+const AltTab = {
+  active: false,
+  index: 0,
+  items: [],
+  open() {
+    this.items = OS.windowOrder.slice().reverse().filter(id => {
+      const w = OS.windows.get(id);
+      return w;
+    });
+    if (this.items.length === 0) return;
+    this.active = true;
+    this.index = this.items.length > 1 ? 1 : 0;
+    this.render();
+    $('#alt-tab').classList.add('open');
+  },
+  next() {
+    if (!this.active || this.items.length === 0) return;
+    this.index = (this.index + 1) % this.items.length;
+    this.render();
+  },
+  prev() {
+    if (!this.active || this.items.length === 0) return;
+    this.index = (this.index - 1 + this.items.length) % this.items.length;
+    this.render();
+  },
+  render() {
+    const c = $('#alt-tab');
+    c.innerHTML = '';
+    this.items.forEach((id, i) => {
+      const w = OS.windows.get(id);
+      if (!w) return;
+      const it = el('div', {
+        class: 'at-item' + (i === this.index ? ' sel' : ''),
+        onclick: () => this.select(i)
+      }, [
+        el('div', { class: 'at-icon', text: w.icon }),
+        el('div', { class: 'at-name', text: w.title })
+      ]);
+      c.appendChild(it);
+    });
+  },
+  select(i) {
+    const id = this.items[i];
+    if (id) {
+      const w = OS.windows.get(id);
+      if (w && w.minimized) Windows.restore(id);
+      else Windows.focus(id);
+    }
+    this.close();
+  },
+  close() {
+    if (!this.active) return;
+    this.active = false;
+    $('#alt-tab').classList.remove('open');
+    const id = this.items[this.index];
+    if (id) {
+      const w = OS.windows.get(id);
+      if (w && w.minimized) Windows.restore(id);
+      else Windows.focus(id);
+    }
+  }
+};
+
+/* ============================================================
+   TASK VIEW / VIRTUAL DESKTOPS
+   ============================================================ */
+const TaskView = {
+  toggle() { OS.taskViewOpen ? this.close() : this.open(); },
+  open() {
+    OS.taskViewOpen = true;
+    $('#task-view').classList.add('open');
+    this.render();
+  },
+  close() {
+    OS.taskViewOpen = false;
+    $('#task-view').classList.remove('open');
+  },
+  render() {
+    const deskC = $('#tv-desktops');
+    const winC = $('#tv-windows');
+    deskC.innerHTML = '';
+    winC.innerHTML = '';
+    OS.desktops.forEach((d, i) => {
+      const tile = el('div', {
+        class: 'tv-desktop' + (i === OS.currentDesktop ? ' active' : ''),
+        onclick: () => { OS.currentDesktop = i; this.close(); Toast.show('Desktop', d.name, '🖥️'); }
+      }, [el('span', { text: d.name })]);
+      deskC.appendChild(tile);
+    });
+    const addTile = el('div', {
+      class: 'tv-desktop add',
+      onclick: () => {
+        const n = OS.desktops.length + 1;
+        OS.desktops.push({ id: 'd' + n, name: 'Desktop ' + n });
+        this.render();
+      }
+    }, [el('span', { text: '+' })]);
+    deskC.appendChild(addTile);
+
+    OS.windows.forEach(w => {
+      const item = el('div', {
+        class: 'tv-win',
+        onclick: () => {
+          if (w.minimized) Windows.restore(w.id);
+          else Windows.focus(w.id);
+          this.close();
+        }
+      }, [
+        el('div', { class: 'icon', text: w.icon }),
+        el('div', { text: w.title })
+      ]);
+      winC.appendChild(item);
+    });
+  }
+};
+
+/* ============================================================
+   LOCK SCREEN
+   ============================================================ */
+const LockScreen = {
+  lock() {
+    $('#lock-screen').classList.add('active');
+    updateClock();
+    StartMenu.close();
+  },
+  unlock() {
+    $('#lock-screen').classList.remove('active');
+  }
+};
+
+/* ============================================================
+   FULLSCREEN
+   ============================================================ */
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(err => {
+      Toast.show('Fullscreen', 'Press F11 or click to enable', '⛶');
+    });
+  } else {
+    document.exitFullscreen();
+  }
+}
+
+/* ============================================================
+   QUICK SETTINGS
+   ============================================================ */
+const QuickSettings = {
+  init() {
+    Object.entries(OS.quickSettings).forEach(([k, v]) => {
+      const tile = document.querySelector(`.qs-tile[data-qs="${k}"]`);
+      if (tile) tile.classList.toggle('on', !!v);
+    });
+    $('#qs-brightness').value = OS.brightness;
+    $('#qs-volume').value = OS.volume;
+    $$('.qs-tile').forEach(t => {
+      t.addEventListener('click', () => {
+        const k = t.dataset.qs;
+        OS.quickSettings[k] = !OS.quickSettings[k];
+        t.classList.toggle('on', OS.quickSettings[k]);
+        Storage.set('quickSettings', OS.quickSettings);
+        const labels = {
+          wifi: 'Wi-Fi', bluetooth: 'Bluetooth', airplane: 'Airplane mode',
+          night: 'Night light', focus: 'Focus assist', accessibility: 'Accessibility'
+        };
+        Toast.show(labels[k] || k, OS.quickSettings[k] ? 'Enabled' : 'Disabled', '⚡');
+        if (k === 'night') Theme.toggleNightLight();
+      });
+    });
+    $('#qs-brightness').addEventListener('input', e => {
+      Theme.setBrightness(parseInt(e.target.value));
+    });
+    $('#qs-volume').addEventListener('input', e => {
+      OS.volume = parseInt(e.target.value);
+      Storage.set('volume', OS.volume);
+    });
+  }
+};
+
+/* ============================================================
+   POWER MENU
+   ============================================================ */
+const PowerMenu = {
+  show(x, y) {
+    const m = $('#power-menu');
+    m.style.left = (x - 180) + 'px';
+    m.style.top = (y - 180) + 'px';
+    m.classList.add('open');
+  },
+  hide() { $('#power-menu').classList.remove('open'); },
+  action(a) {
+    this.hide();
+    StartMenu.close();
+    if (a === 'lock') LockScreen.lock();
+    else if (a === 'sleep') {
+      LockScreen.lock();
+      Toast.show('System', 'Entering sleep mode (simulated)', '🌙');
+    }
+    else if (a === 'restart') {
+      if (confirm('Restart NOVA OS?')) location.reload();
+    }
+    else if (a === 'shutdown') {
+      const sh = $('#shutdown-screen');
+      sh.classList.add('active');
+      $('#shutdown-msg').textContent = 'Shutting down...';
+      setTimeout(() => {
+        $('#shutdown-msg').textContent = 'NOVA OS has been shut down.';
+        setTimeout(() => {
+          document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#000;color:#fff;font-size:18px;">System powered off. Refresh to restart.</div>';
+        }, 1500);
+      }, 1800);
+    }
+  }
+};
+
+/* ============================================================
+   APP: FILES
+   ============================================================ */
+function buildFilesApp(container, state) {
+  let currentPath = 'Desktop';
+  let selected = null;
+  let clipboard = null; // { action: 'copy'|'cut', path, name, item }
+
+  const layout = el('div', { class: 'files-layout' });
+  const sidebar = el('div', { class: 'files-sidebar' });
+  const main = el('div', { class: 'files-main' });
+  layout.appendChild(sidebar);
+  layout.appendChild(main);
+  container.appendChild(layout);
+
+  const folders = [
+    { name: 'Desktop', icon: '🖥️' },
+    { name: 'Documents', icon: '📄' },
+    { name: 'Downloads', icon: '⬇️' },
+    { name: 'Pictures', icon: '🖼️' },
+    { name: 'Videos', icon: '🎬' },
+    { name: 'Music', icon: '🎵' }
+  ];
+  folders.forEach(f => {
+    const item = el('div', { class: 'files-nav-item', 'data-folder': f.name, onclick: () => navigate(f.name) }, [
+      el('span', { class: 'icon', text: f.icon }),
+      el('span', { text: f.name })
+    ]);
+    sidebar.appendChild(item);
+  });
+  sidebar.appendChild(el('div', { class: 'files-nav-sep' }));
+  sidebar.appendChild(el('div', { class: 'files-nav-item', onclick: () => Toast.show('This PC', 'Virtual drives coming soon', '💾') }, [
+    el('span', { class: 'icon', text: '💻' }),
+    el('span', { text: 'This PC' })
+  ]));
+
+  const toolbar = el('div', { class: 'app-toolbar' });
+  const btnNew = el('button', { class: 'app-btn', onclick: newFolder }, [el('span', { text: '📁+ New Folder' })]);
+  const btnNewFile = el('button', { class: 'app-btn', onclick: newFile }, [el('span', { text: '📝 New File' })]);
+  const btnCopy = el('button', { class: 'app-btn', onclick: doCopy }, [el('span', { text: '📋 Copy' })]);
+  const btnCut = el('button', { class: 'app-btn', onclick: doCut }, [el('span', { text: '✂️ Cut' })]);
+  const btnPaste = el('button', { class: 'app-btn', onclick: doPaste }, [el('span', { text: '📌 Paste' })]);
+  const btnRename = el('button', { class: 'app-btn', onclick: doRename }, [el('span', { text: '✏️ Rename' })]);
+  const btnDelete = el('button', { class: 'app-btn', onclick: doDelete }, [el('span', { text: '🗑️ Delete' })]);
+  const searchBox = el('input', { type: 'text', placeholder: 'Search...', style: { marginLeft: 'auto', padding: '4px 8px', background: 'var(--bg-window)', border: '1px solid var(--border)', borderRadius: '4px', width: '160px' } });
+  searchBox.addEventListener('input', () => render());
+  [btnNew, btnNewFile, el('div', { class: 'app-sep' }), btnCopy, btnCut, btnPaste, el('div', { class: 'app-sep' }), btnRename, btnDelete, searchBox].forEach(x => toolbar.appendChild(x));
+  main.appendChild(toolbar);
+
+  const pathbar = el('div', { class: 'files-pathbar' });
+  main.appendChild(pathbar);
+
+  const list = el('div', { class: 'files-list' });
+  main.appendChild(list);
+
+  const status = el('div', { class: 'files-status' });
+  main.appendChild(status);
+
+  function navigate(path) {
+    currentPath = path;
+    selected = null;
+    render();
+  }
+
+  function render() {
+    // Sidebar highlight
+    sidebar.querySelectorAll('.files-nav-item').forEach(i => {
+      i.classList.toggle('active', i.dataset.folder === currentPath);
+    });
+    // Path bar
+    pathbar.innerHTML = '';
+    const parts = currentPath.split('/').filter(Boolean);
+    let accum = '';
+    parts.forEach((p, idx) => {
+      accum += (idx === 0 ? '' : '/') + p;
+      const pathCopy = accum;
+      pathbar.appendChild(el('span', { class: 'crumb', text: p, onclick: () => navigate(pathCopy) }));
+      if (idx < parts.length - 1) pathbar.appendChild(el('span', { text: '›', style: { color: 'var(--text-muted)' } }));
+    });
+
+    // List
+    list.innerHTML = '';
+    let items = fsList(currentPath);
+    const q = searchBox.value.toLowerCase();
+    if (q) items = items.filter(i => i.name.toLowerCase().includes(q));
+    items.sort((a, b) => {
+      if (a.type !== b.type) return a.type === 'folder' ? -1 : 1;
+      return a.name.localeCompare(b.name);
+    });
+    items.forEach(item => {
+      const icon = item.type === 'folder' ? '📁' : (item.name.endsWith('.txt') ? '📝' : item.name.endsWith('.md') ? '📄' : '📎');
+      const fi = el('div', {
+        class: 'file-item' + (selected === item.name ? ' selected' : ''),
+        onclick: (e) => { e.stopPropagation(); selected = item.name; render(); },
+        ondblclick: () => openItem(item)
+      }, [
+        el('div', { class: 'fi-icon', text: icon }),
+        el('div', { class: 'fi-name', text: item.name })
+      ]);
+      fi.addEventListener('contextmenu', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        selected = item.name;
+        render();
+        showItemContextMenu(e.clientX, e.clientY, item);
+      });
+      list.appendChild(fi);
+    });
+    status.textContent = `${items.length} item${items.length !== 1 ? 's' : ''}${selected ? ' • ' + selected + ' selected' : ''}`;
+  }
+
+  function openItem(item) {
+    if (item.type === 'folder') {
+      navigate(currentPath + '/' + item.name);
+    } else {
+      // Open text files in Notepad
+      if (item.name.endsWith('.txt') || item.name.endsWith('.md')) {
+        const win = Windows.openOrFocus('notepad');
+        if (win && win.instance && win.instance.loadFile) {
+          win.instance.loadFile(fsPath(currentPath, item.name), item.content || '');
+        }
+      } else {
+        Toast.show('Files', `Cannot open "${item.name}"`, '📎');
+      }
+    }
+  }
+
+  function showItemContextMenu(x, y, item) {
+    const items = [
+      { label: '📂 Open', action: () => openItem(item) },
+      { type: 'sep' },
+      { label: '📋 Copy', action: () => doCopy(item.name) },
+      { label: '✂️ Cut', action: () => doCut(item.name) },
+      { label: '✏️ Rename', action: () => doRename(item.name) },
+      { label: '🗑️ Delete', action: () => doDelete(item.name) }
+    ];
+    if (item.type === 'file') {
+      items.push({ label: '⬇️ Download', action: () => downloadFile(item) });
+    }
+    ContextMenu.show(x, y, items);
+  }
+
+  function downloadFile(item) {
+    const blob = new Blob([item.content || ''], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = item.name;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    Toast.show('Files', `Downloaded ${item.name}`, '⬇️');
+  }
+
+  function newFolder() {
+    const name = prompt('Folder name:', 'New Folder');
+    if (!name) return;
+    fsSet(fsPath(currentPath, name), { type: 'folder' });
+    Toast.show('Files', `Created folder "${name}"`, '📁');
+    render();
+  }
+
+  function newFile() {
+    const name = prompt('File name:', 'New file.txt');
+    if (!name) return;
+    fsSet(fsPath(currentPath, name), { type: 'file', content: '', size: 0, created: Date.now(), modified: Date.now() });
+    Toast.show('Files', `Created file "${name}"`, '📝');
+    render();
+  }
+
+  function doCopy(name) {
+    const n = name || selected;
+    if (!n) return Toast.show('Files', 'Nothing selected', '⚠️');
+    const item = fsGet(fsPath(currentPath, n));
+    clipboard = { action: 'copy', path: currentPath, name: n, item: JSON.parse(JSON.stringify(item)) };
+    Toast.show('Files', `Copied "${n}"`, '📋');
+  }
+
+  function doCut(name) {
+    const n = name || selected;
+    if (!n) return Toast.show('Files', 'Nothing selected', '⚠️');
+    const item = fsGet(fsPath(currentPath, n));
+    clipboard = { action: 'cut', path: currentPath, name: n, item: JSON.parse(JSON.stringify(item)) };
+    Toast.show('Files', `Cut "${n}"`, '✂️');
+  }
+
+  function doPaste() {
+    if (!clipboard) return Toast.show('Files', 'Clipboard empty', '⚠️');
+    fsSet(fsPath(currentPath, clipboard.name), clipboard.item);
+    if (clipboard.action === 'cut') {
+      fsSet(fsPath(clipboard.path, clipboard.name), null);
+      clipboard = null;
+    }
+    Toast.show('Files', 'Pasted', '📌');
+    render();
+  }
+
+  function doRename(name) {
+    const n = name || selected;
+    if (!n) return Toast.show('Files', 'Nothing selected', '⚠️');
+    const newName = prompt('New name:', n);
+    if (!newName || newName === n) return;
+    const item = fsGet(fsPath(currentPath, n));
+    if (!item) return;
+    fsSet(fsPath(currentPath, n), null);
+    fsSet(fsPath(currentPath, newName), item);
+    selected = newName;
+    Toast.show('Files', `Renamed to "${newName}"`, '✏️');
+    render();
+  }
+
+  function doDelete(name) {
+    const n = name || selected;
+    if (!n) return Toast.show('Files', 'Nothing selected', '⚠️');
+    if (!confirm(`Delete "${n}"?`)) return;
+    fsSet(fsPath(currentPath, n), null);
+    selected = null;
+    Toast.show('Files', `Deleted "${n}"`, '🗑️');
+    render();
+  }
+
+  list.addEventListener('contextmenu', (e) => {
+    if (e.target === list || e.target.closest('.files-list') === list && !e.target.closest('.file-item')) {
+      e.preventDefault();
+      ContextMenu.show(e.clientX, e.clientY, [
+        { label: '📁 New Folder', action: newFolder },
+        { label: '📝 New File', action: newFile },
+        { label: '📌 Paste', action: doPaste, disabled: !clipboard },
+        { type: 'sep' },
+        { label: '🔄 Refresh', action: render }
+      ]);
+    }
+  });
+
+  render();
+
+  return {
+    onOpen() { render(); }
+  };
+}
+
+/* ============================================================
+   APP: NOTEPAD
+   ============================================================ */
+function buildNotepadApp(container, state) {
+  let currentFile = null;
+  let modified = false;
+
+  const layout = el('div', { class: 'notepad-layout' });
+  const menu = el('div', { class: 'notepad-menu' });
+  ['File', 'Edit', 'Format', 'View', 'Help'].forEach(name => {
+    const item = el('div', { class: 'notepad-menu-item', text: name });
+    item.addEventListener('click', (e) => showMenu(e, name));
+    menu.appendChild(item);
+  });
+  layout.appendChild(menu);
+
+  const textarea = el('textarea', { class: 'notepad-textarea', placeholder: 'Start typing...' });
+  layout.appendChild(textarea);
+
+  const statusbar = el('div', { class: 'notepad-status' });
+  const statusLeft = el('span');
+  const statusRight = el('span');
+  statusbar.appendChild(statusLeft);
+  statusbar.appendChild(statusRight);
+  layout.appendChild(statusbar);
+
+  container.appendChild(layout);
+
+  textarea.addEventListener('input', updateStatus);
+  textarea.addEventListener('click', updateStatus);
+  textarea.addEventListener('keyup', updateStatus);
+
+  function updateStatus() {
+    const text = textarea.value;
+    const pos = textarea.selectionStart;
+    const lines = text.substr(0, pos).split('\n');
+    const line = lines.length;
+    const col = lines[lines.length - 1].length + 1;
+    statusLeft.textContent = `Ln ${line}, Col ${col}`;
+    statusRight.textContent = `${text.length} characters • UTF-8`;
+    if (!modified && text.length > 0) { modified = true; updateTitle(); }
+  }
+
+  function updateTitle() {
+    const base = currentFile ? currentFile.split('/').pop() : 'Untitled';
+    state.title = base + (modified ? ' •' : '') + ' - Notepad';
+    state.element.querySelector('.titlebar-text').textContent = state.title;
+    Taskbar.render();
+  }
+
+  function showMenu(e, name) {
+    const menus = {
+      File: [
+        { label: '📄 New', shortcut: 'Ctrl+N', action: newDoc },
+        { label: '📂 Open', shortcut: 'Ctrl+O', action: openDoc },
+        { type: 'sep' },
+        { label: '💾 Save', shortcut: 'Ctrl+S', action: saveDoc },
+        { label: '💾 Save As...', action: saveAsDoc },
+        { label: '⬇️ Download', action: downloadDoc }
+      ],
+      Edit: [
+        { label: '↩️ Undo', shortcut: 'Ctrl+Z', action: () => document.execCommand('undo') },
+        { label: '↪️ Redo', shortcut: 'Ctrl+Y', action: () => document.execCommand('redo') },
+        { type: 'sep' },
+        { label: '✂️ Cut', shortcut: 'Ctrl+X', action: () => document.execCommand('cut') },
+        { label: '📋 Copy', shortcut: 'Ctrl+C', action: () => document.execCommand('copy') },
+        { label: '📌 Paste', shortcut: 'Ctrl+V', action: () => document.execCommand('paste') },
+        { type: 'sep' },
+        { label: '🔎 Find', shortcut: 'Ctrl+F', action: findText },
+        { label: '🔄 Replace', shortcut: 'Ctrl+H', action: replaceText },
+        { type: 'sep' },
+        { label: '🅰️ Select All', shortcut: 'Ctrl+A', action: () => textarea.select() }
+      ],
+      Format: [
+        { label: 'Wrap Text', action: () => { textarea.style.whiteSpace = textarea.style.whiteSpace === 'nowrap' ? 'pre-wrap' : 'nowrap'; } },
+        { label: 'Font Size +', action: () => { const s = parseFloat(getComputedStyle(textarea).fontSize) + 1; textarea.style.fontSize = s + 'px'; } },
+        { label: 'Font Size -', action: () => { const s = Math.max(10, parseFloat(getComputedStyle(textarea).fontSize) - 1); textarea.style.fontSize = s + 'px'; } }
+      ],
+      View: [
+        { label: '🔍 Zoom In', action: () => { const s = parseFloat(getComputedStyle(textarea).fontSize) + 1; textarea.style.fontSize = s + 'px'; } },
+        { label: '🔍 Zoom Out', action: () => { const s = Math.max(10, parseFloat(getComputedStyle(textarea).fontSize) - 1); textarea.style.fontSize = s + 'px'; } }
+      ],
+      Help: [
+        { label: 'ℹ️ About Notepad', action: () => Toast.show('Notepad', 'NOVA Notepad v1.0', 'ℹ️') }
+      ]
+    };
+    const rect = e.target.getBoundingClientRect();
+    ContextMenu.show(rect.left, rect.bottom + 2, menus[name] || []);
+  }
+
+  function newDoc() {
+    if (modified && !confirm('Discard unsaved changes?')) return;
+    textarea.value = '';
+    currentFile = null;
+    modified = false;
+    updateTitle();
+    updateStatus();
+  }
+
+  function openDoc() {
+    // Try File System Access API, fallback to input
+    if (window.showOpenFilePicker) {
+      (async () => {
+        try {
+          const [handle] = await window.showOpenFilePicker({ types: [{ description: 'Text Files', accept: { 'text/plain': ['.txt'], 'text/markdown': ['.md'] } }] });
+          const file = await handle.getFile();
+          textarea.value = await file.text();
+          currentFile = handle.name;
+          modified = false;
+          updateTitle();
+          updateStatus();
+        } catch (e) { /* cancelled */ }
+      })();
+    } else {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.txt,.md,text/plain';
+      input.onchange = () => {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          textarea.value = reader.result;
+          currentFile = file.name;
+          modified = false;
+          updateTitle();
+          updateStatus();
+        };
+        reader.readAsText(file);
+      };
+      input.click();
+    }
+  }
+
+  function saveDoc() {
+    if (!currentFile) return saveAsDoc();
+    // If we have a file handle (FS API), we could save back. For simplicity, download.
+    downloadDoc();
+  }
+
+  function saveAsDoc() {
+    const name = prompt('Save as:', currentFile || 'Untitled.txt');
+    if (!name) return;
+    currentFile = name;
+    downloadDoc();
+  }
+
+  function downloadDoc() {
+    const name = currentFile || 'Untitled.txt';
+    const blob = new Blob([textarea.value], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    modified = false;
+    updateTitle();
+    Toast.show('Notepad', `Saved "${name}"`, '💾');
+  }
+
+  function findText() {
+    const q = prompt('Find:');
+    if (!q) return;
+    const idx = textarea.value.indexOf(q, textarea.selectionEnd);
+    if (idx === -1) { Toast.show('Notepad', 'Not found', '🔎'); return; }
+    textarea.focus();
+    textarea.setSelectionRange(idx, idx + q.length);
+  }
+
+  function replaceText() {
+    const q = prompt('Find:');
+    if (!q) return;
+    const r = prompt('Replace with:');
+    if (r === null) return;
+    textarea.value = textarea.value.split(q).join(r);
+    modified = true;
+    updateTitle();
+    updateStatus();
+  }
+
+  updateStatus();
+
+  return {
+    loadFile(path, content) {
+      currentFile = path.split('/').pop();
+      textarea.value = content;
+      modified = false;
+      updateTitle();
+      updateStatus();
+    }
+  };
+}
+
+/* ============================================================
+   APP: SETTINGS
+   ============================================================ */
+function buildSettingsApp(container, state) {
+  const layout = el('div', { class: 'settings-layout' });
+  const sidebar = el('div', { class: 'settings-sidebar' });
+  const main = el('div', { class: 'settings-main' });
+  layout.appendChild(sidebar);
+  layout.appendChild(main);
+  container.appendChild(layout);
+
+  const sections = [
+    { id: 'system',         name: 'System',          icon: '💻' },
+    { id: 'display',        name: 'Display',         icon: '🖥️' },
+    { id: 'sound',          name: 'Sound',           icon: '🔊' },
+    { id: 'network',        name: 'Network',         icon: '📶' },
+    { id: 'personalization',name: 'Personalization', icon: '🎨' },
+    { id: 'apps',           name: 'Apps',            icon: '📦' },
+    { id: 'privacy',        name: 'Privacy',         icon: '🔒' },
+    { id: 'accessibility',  name: 'Accessibility',   icon: '♿' },
+    { id: 'gaming',         name: 'Gaming',          icon: '🎮' },
+    { id: 'updates',        name: 'Updates',         icon: '🔄' },
+    { id: 'about',          name: 'About',           icon: 'ℹ️' }
+  ];
+  sections.forEach(s => {
+    const item = el('div', { class: 'settings-nav-item', 'data-section': s.id, onclick: () => showSection(s.id) }, [
+      el('span', { class: 'icon', text: s.icon }),
+      el('span', { text: s.name })
+    ]);
+    sidebar.appendChild(item);
+  });
+
+  function makeToggle(label, desc, initial, onChange) {
+    const row = el('div', { class: 'settings-row' });
+    const left = el('div');
+    left.appendChild(el('div', { class: 'settings-row-label', text: label }));
+    if (desc) left.appendChild(el('div', { class: 'settings-row-desc', text: desc }));
+    const toggle = el('div', { class: 'toggle' + (initial ? ' on' : '') });
+    toggle.addEventListener('click', () => {
+      toggle.classList.toggle('on');
+      onChange(toggle.classList.contains('on'));
+    });
+    row.appendChild(left);
+    row.appendChild(toggle);
+    return row;
+  }
+
+  function makeCard(title, desc, content) {
+    const card = el('div', { class: 'settings-card' });
+    if (title) card.appendChild(el('div', { class: 'settings-card-title', text: title }));
+    if (desc) card.appendChild(el('div', { class: 'settings-card-desc', text: desc }));
+    if (content) card.appendChild(content);
+    return card;
+  }
+
+  function showSection(id) {
+    sidebar.querySelectorAll('.settings-nav-item').forEach(i => i.classList.toggle('active', i.dataset.section === id));
+    main.innerHTML = '';
+    const builders = {
+      system: () => {
+        main.appendChild(el('h2', { text: 'System' }));
+        main.appendChild(makeCard('Device name', 'NOVA-' + Math.random().toString(36).slice(2, 6).toUpperCase(), el('div', { class: 'settings-row', html: `<div><div class="settings-row-label">NOVA OS</div><div class="settings-row-desc">Version 12.0 Build 2026</div></div>` })));
+        main.appendChild(makeCard('Storage', null, el('div', { class: 'settings-row', html: `<div class="settings-row-label">Virtual Storage</div><div style="font-size:12px;color:var(--text-secondary)">Used: ${(JSON.stringify(FS).length / 1024).toFixed(1)} KB</div>` })));
+        main.appendChild(makeCard('Power', null, (() => {
+          const c = el('div');
+          c.appendChild(makeToggle('Sleep after inactivity', 'Simulated', false, () => {}));
+          c.appendChild(makeToggle('Battery saver', 'Simulated', false, () => {}));
+          return c;
+        })()));
+      },
+      display: () => {
+        main.appendChild(el('h2', { text: 'Display' }));
+        main.appendChild(makeCard('Brightness', 'Adjust screen brightness', (() => {
+          const slider = el('input', { type: 'range', min: 30, max: 100, value: OS.brightness, style: { width: '100%' } });
+          slider.addEventListener('input', () => Theme.setBrightness(parseInt(slider.value)));
+          return slider;
+        })()));
+        main.appendChild(makeCard('Night light', 'Reduce blue light for better sleep', makeToggle('Night light', 'Adds warm tint', OS.nightLight, (on) => { OS.nightLight = on; Storage.set('nightLight', on); Theme.apply(); })));
+        main.appendChild(makeCard('Resolution', 'Current display resolution', el('div', { class: 'settings-row', html: `<div class="settings-row-label">${window.innerWidth} × ${window.innerHeight}</div>` })));
+        main.appendChild(makeCard('Scaling', 'Adjust UI scale', (() => {
+          const sel = el('select', { style: { padding: '6px 10px', background: 'var(--bg-window)', border: '1px solid var(--border)', borderRadius: '4px' } });
+          ['100%', '125%', '150%', '175%'].forEach(v => sel.appendChild(el('option', { value: v, text: v })));
+          sel.addEventListener('change', () => Toast.show('Display', `Scaling set to ${sel.value} (simulated)`, '🖥️'));
+          return sel;
+        })()));
+      },
+      sound: () => {
+        main.appendChild(el('h2', { text: 'Sound' }));
+        main.appendChild(makeCard('Volume', null, (() => {
+          const slider = el('input', { type: 'range', min: 0, max: 100, value: OS.volume, style: { width: '100%' } });
+          slider.addEventListener('input', () => { OS.volume = parseInt(slider.value); Storage.set('volume', OS.volume); });
+          return slider;
+        })()));
+        main.appendChild(makeCard('Output device', 'Simulated', el('select', { style: { padding: '6px 10px', background: 'var(--bg-window)', border: '1px solid var(--border)', borderRadius: '4px' }, html: '<option>Speakers (Nova Audio)</option><option>Headphones</option>' })));
+        main.appendChild(makeCard('Input device', 'Simulated', el('select', { style: { padding: '6px 10px', background: 'var(--bg-window)', border: '1px solid var(--border)', borderRadius: '4px' }, html: '<option>Microphone (Nova Mic)</option><option>Line In</option>' })));
+      },
+      network: () => {
+        main.appendChild(el('h2', { text: 'Network & Internet' }));
+        main.appendChild(makeCard('Wi-Fi', 'Connected to simulated network', makeToggle('Wi-Fi', OS.wifi ? 'Connected to NOVA-NET' : 'Off', OS.wifi, (on) => { OS.wifi = on; Storage.set('wifi', on); Toast.show('Wi-Fi', on ? 'Connected' : 'Off', '📶'); })));
+        main.appendChild(makeCard('Bluetooth', null, makeToggle('Bluetooth', null, OS.bluetooth, (on) => { OS.bluetooth = on; Storage.set('bluetooth', on); Toast.show('Bluetooth', on ? 'On' : 'Off', '📡'); })));
+        main.appendChild(makeCard('Airplane mode', null, makeToggle('Airplane mode', null, OS.airplane, (on) => { OS.airplane = on; Storage.set('airplane', on); })));
+        main.appendChild(makeCard('Status', null, el('div', { class: 'settings-row', html: `<div><div class="settings-row-label">Online: ${navigator.onLine ? 'Yes' : 'No'}</div><div class="settings-row-desc">Browser: ${navigator.userAgent.split(' ').slice(-2)[0]}</div></div>` })));
+      },
+      personalization: () => {
+        main.appendChild(el('h2', { text: 'Personalization' }));
+
+        // Theme
+        const themeCard = el('div', { class: 'settings-card' });
+        themeCard.appendChild(el('div', { class: 'settings-card-title', text: 'Theme' }));
+        const themeRow = el('div', { class: 'settings-row' });
+        const themeSel = el('select', { style: { padding: '6px 10px', background: 'var(--bg-window)', border: '1px solid var(--border)', borderRadius: '4px' } });
+        ['light', 'dark'].forEach(t => {
+          const opt = el('option', { value: t, text: t.charAt(0).toUpperCase() + t.slice(1) });
+          if (OS.theme === t) opt.selected = true;
+          themeSel.appendChild(opt);
+        });
+        themeSel.addEventListener('change', () => Theme.setTheme(themeSel.value));
+        themeRow.appendChild(el('div', { class: 'settings-row-label', text: 'Color mode' }));
+        themeRow.appendChild(themeSel);
+        themeCard.appendChild(themeRow);
+        main.appendChild(themeCard);
+
+        // Accent color
+        const accentCard = el('div', { class: 'settings-card' });
+        accentCard.appendChild(el('div', { class: 'settings-card-title', text: 'Accent color' }));
+        const swatches = el('div', { class: 'color-swatches', style: { marginTop: '10px' } });
+        ['#0078d4', '#0099bc', '#00b7c3', '#038387', '#00b294', '#018574', '#00cc6a', '#10893e', '#486e1c', '#768300', '#9b6b00', '#c26200', '#d44204', '#e81123', '#ea005e', '#c30052', '#881798', '#744da9', '#7e3398', '#b146c2'].forEach(c => {
+          const s = el('div', { class: 'color-swatch' + (OS.accent === c ? ' selected' : ''), style: { background: c }, onclick: () => {
+            Theme.setAccent(c);
+            swatches.querySelectorAll('.color-swatch').forEach(x => x.classList.remove('selected'));
+            s.classList.add('selected');
+          }});
+          swatches.appendChild(s);
+        });
+        accentCard.appendChild(swatches);
+        main.appendChild(accentCard);
+
+        // Wallpaper
+        const wpCard = el('div', { class: 'settings-card' });
+        wpCard.appendChild(el('div', { class: 'settings-card-title', text: 'Wallpaper' }));
+        const wpGrid = el('div', { class: 'wallpaper-grid', style: { marginTop: '10px' } });
+        const wallpapers = [
+          'linear-gradient(135deg,#667eea 0%,#764ba2 100%)',
+          'linear-gradient(135deg,#f093fb 0%,#f5576c 100%)',
+          'linear-gradient(135deg,#4facfe 0%,#00f2fe 100%)',
+          'linear-gradient(135deg,#43e97b 0%,#38f9d7 100%)',
+          'linear-gradient(135deg,#fa709a 0%,#fee140 100%)',
+          'linear-gradient(135deg,#30cfd0 0%,#330867 100%)',
+          'linear-gradient(135deg,#a8edea 0%,#fed6e3 100%)',
+          'linear-gradient(135deg,#ff9a9e 0%,#fecfef 100%)',
+          'linear-gradient(135deg,#1e3c72 0%,#2a5298 100%)',
+          'linear-gradient(135deg,#134e5e 0%,#71b280 100%)'
+        ];
+        wallpapers.forEach(w => {
+          const t = el('div', { class: 'wallpaper-tile' + (OS.wallpaper === w ? ' selected' : ''), style: { background: w }, onclick: () => {
+            Theme.setWallpaper(w);
+            wpGrid.querySelectorAll('.wallpaper-tile').forEach(x => x.classList.remove('selected'));
+            t.classList.add('selected');
+          }});
+          wpGrid.appendChild(t);
+        });
+        wpCard.appendChild(wpGrid);
+        const uploadBtn = el('button', { class: 'app-btn primary', style: { marginTop: '10px' }, onclick: () => {
+          const inp = document.createElement('input');
+          inp.type = 'file'; inp.accept = 'image/*';
+          inp.onchange = () => {
+            const f = inp.files[0];
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = () => {
+              Theme.setWallpaper(`url(${r.result})`);
+              Toast.show('Wallpaper', 'Custom image applied', '🖼️');
+            };
+            r.readAsDataURL(f);
+          };
+          inp.click();
+        }}, [el('span', { text: '📁 Upload custom image' })]);
+        wpCard.appendChild(uploadBtn);
+        main.appendChild(wpCard);
+
+        // Animations
+        main.appendChild(makeCard('Animations', null, makeToggle('Enable animations', 'Smooth transitions', OS.animations, (on) => { OS.animations = on; Storage.set('animations', on); })));
+        main.appendChild(makeCard('Transparency', null, makeToggle('Transparency effects', 'Blur effects', OS.transparency, (on) => { OS.transparency = on; Storage.set('transparency', on); })));
+      },
+      apps: () => {
+        main.appendChild(el('h2', { text: 'Apps' }));
+        Object.values(APPS).forEach(a => {
+          const row = el('div', { class: 'settings-row' });
+          row.appendChild(el('div', { html: `<div class="settings-row-label" style="display:flex;align-items:center;gap:8px"><span style="font-size:20px">${a.icon}</span>${a.name}</div><div class="settings-row-desc">Built-in NOVA app</div>` }));
+          const btn = el('button', { class: 'app-btn', text: 'Launch', onclick: () => Windows.openOrFocus(a.id) });
+          row.appendChild(btn);
+          main.appendChild(el('div', { class: 'settings-card' }, [row]));
+        });
+      },
+      privacy: () => {
+        main.appendChild(el('h2', { text: 'Privacy & Security' }));
+        main.appendChild(makeCard('Diagnostics', null, makeToggle('Send diagnostic data', 'Simulated', false, () => {})));
+        main.appendChild(makeCard('Activity history', null, makeToggle('Track activity', 'Simulated', false, () => {})));
+        main.appendChild(makeCard('App permissions', 'Each app runs sandboxed', el('div', { class: 'settings-row-desc', text: 'Camera, Microphone, Files, Network, Location — managed per-app.' })));
+        main.appendChild(makeCard('Clear data', null, el('button', { class: 'app-btn', text: 'Reset all settings', onclick: () => {
+          if (confirm('Reset all NOVA settings to defaults?')) {
+            localStorage.clear();
+            location.reload();
+          }
+        }})));
+      },
+      accessibility: () => {
+        main.appendChild(el('h2', { text: 'Accessibility' }));
+        main.appendChild(makeCard('Narrator', 'Screen reader (simulated)', makeToggle('Narrator', null, false, (on) => Toast.show('Narrator', on ? 'Enabled (simulated)' : 'Disabled', '🗣️'))));
+        main.appendChild(makeCard('Magnifier', null, makeToggle('Magnifier', null, false, (on) => Toast.show('Magnifier', on ? 'Enabled (simulated)' : 'Disabled', '🔍'))));
+        main.appendChild(makeCard('High contrast', null, makeToggle('High contrast', 'Simulated', false, (on) => Toast.show('High contrast', on ? 'Enabled (simulated)' : 'Disabled', '🎨'))));
+        main.appendChild(makeCard('Keyboard', null, makeToggle('Sticky keys', 'Simulated', false, () => {})));
+        main.appendChild(makeCard('Reduce motion', null, makeToggle('Reduce motion', 'Minimizes animations', false, (on) => { document.body.style.setProperty('--tr-fast', on ? '1ms' : '120ms'); document.body.style.setProperty('--tr-norm', on ? '1ms' : '220ms'); })));
+      },
+      gaming: () => {
+        main.appendChild(el('h2', { text: 'Gaming' }));
+        main.appendChild(makeCard('Game Mode', null, makeToggle('Enable Game Mode', 'Optimizes performance (simulated)', false, (on) => Toast.show('Game Mode', on ? 'Enabled' : 'Disabled', '🎮'))));
+        main.appendChild(makeCard('Game Bar', null, makeToggle('Enable Game Bar', 'Win+G (simulated)', false, () => {})));
+        main.appendChild(makeCard('GPU', 'Browser info', el('div', { class: 'settings-row-desc', text: navigator.userAgent.includes('Chrome') ? 'WebGL available' : 'WebGL info unavailable' })));
+      },
+      updates: () => {
+        main.appendChild(el('h2', { text: 'Updates' }));
+        main.appendChild(makeCard('NOVA OS', 'Version 12.0.2026', el('div', { class: 'settings-row', html: `<div class="settings-row-label" style="color:var(--success)">✓ You are up to date</div><div class="settings-row-desc">Last checked: ${new Date().toLocaleString()}</div>` })));
+        main.appendChild(el('button', { class: 'app-btn primary', text: '🔄 Check for updates', onclick: () => {
+          Toast.show('Updates', 'Checking...', '🔄');
+          setTimeout(() => Toast.show('Updates', 'You are up to date!', '✓'), 1500);
+        }}));
+        main.appendChild(makeCard('Update history', null, el('div', { class: 'settings-row-desc', text: 'NOVA 12.0.2026 — Initial release\nNOVA 12.0.2025 — Preview build', style: { whiteSpace: 'pre-line' } })));
+      },
+      about: () => {
+        main.appendChild(el('h2', { text: 'About NOVA' }));
+        main.appendChild(makeCard('NOVA Windows 12 Concept', 'An original web-based OS simulation', el('div', { class: 'settings-row-desc', html: `
+          <div style="margin-top:8px">
+            <div><b>Version:</b> 12.0 Concept</div>
+            <div><b>Build:</b> 2026.08.05</div>
+            <div><b>Platform:</b> ${navigator.platform}</div>
+            <div><b>CPU cores:</b> ${navigator.hardwareConcurrency || 'Unknown'}</div>
+            <div><b>Memory:</b> ${navigator.deviceMemory ? navigator.deviceMemory + ' GB' : 'Unknown'}</div>
+            <div><b>Language:</b> ${navigator.language}</div>
+            <div><b>Screen:</b> ${screen.width} × ${screen.height}</div>
+          </div>` })));
+        main.appendChild(makeCard('Credits', null, el('div', { class: 'settings-row-desc', text: 'Built with HTML5, CSS3, and vanilla JavaScript. No frameworks, no backend. An original concept inspired by modern operating systems.' })));
+      }
+    };
+    (builders[id] || builders.system)();
+  }
+
+  showSection(state.opts?.section || 'personalization');
+  return {};
+}
+
+/* ============================================================
+   APP: TERMINAL
+   ============================================================ */
+function buildTerminalApp(container, state) {
+  const layout = el('div', { class: 'terminal-layout', tabindex: '0' });
+  container.appendChild(layout);
+  let cwd = 'Desktop';
+  const history = [];
+  let histIdx = -1;
+
+  function printLine(html, cls = '') {
+    const line = el('div', { class: 'term-line ' + cls, html });
+    layout.insertBefore(line, inputLine);
+    layout.scrollTop = layout.scrollHeight;
+  }
+
+  function promptHtml() {
+    return `<span class="term-prompt">user@nova</span>:<span class="term-path">~/${cwd}</span>$ `;
+  }
+
+  const inputLine = el('div', { class: 'term-input-line' });
+  inputLine.innerHTML = promptHtml();
+  const input = el('input', { class: 'term-input', autofocus: true });
+  inputLine.appendChild(input);
+  layout.appendChild(inputLine);
+
+  printLine('<span class="term-ok">NOVA Terminal v1.0</span>');
+  printLine('<span class="term-muted">Type "help" for available commands.</span>');
+  printLine('');
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const cmd = input.value.trim();
+      printLine(promptHtml() + '<span class="term-cmd">' + escapeHtml(cmd) + '</span>');
+      input.value = '';
+      if (cmd) { history.push(cmd); histIdx = history.length; }
+      if (cmd) runCommand(cmd);
+    } else if (e.key === 'ArrowUp') {
+      if (histIdx > 0) { histIdx--; input.value = history[histIdx] || ''; }
+      e.preventDefault();
+    } else if (e.key === 'ArrowDown') {
+      if (histIdx < history.length - 1) { histIdx++; input.value = history[histIdx] || ''; }
+      else { histIdx = history.length; input.value = ''; }
+      e.preventDefault();
+    } else if (e.ctrlKey && e.key === 'l') {
+      e.preventDefault();
+      clearScreen();
+    } else if (e.ctrlKey && e.key === 'c') {
+      printLine('^C');
+      input.value = '';
+    }
+  });
+
+  layout.addEventListener('click', () => input.focus());
+
+  function clearScreen() {
+    layout.querySelectorAll('.term-line').forEach(l => l.remove());
+  }
+
+  const COMMANDS = {
+    help: () => {
+      const cmds = [
+        ['help', 'Show this help message'],
+        ['clear / cls', 'Clear the screen'],
+        ['version', 'Show NOVA version'],
+        ['date', 'Show current date'],
+        ['time', 'Show current time'],
+        ['apps', 'List installed apps'],
+        ['system', 'Show system information'],
+        ['echo <text>', 'Print text'],
+        ['whoami', 'Show current user'],
+        ['hostname', 'Show host name'],
+        ['pwd', 'Print working directory'],
+        ['ls / dir', 'List current directory'],
+        ['cd <path>', 'Change directory'],
+        ['mkdir <name>', 'Create folder'],
+        ['touch <name>', 'Create empty file'],
+        ['cat <file>', 'Show file contents'],
+        ['rm <name>', 'Delete file/folder'],
+        ['files', 'List files in current dir'],
+        ['exit', 'Close terminal']
+      ];
+      printLine('<span class="term-ok">Available commands:</span>');
+      cmds.forEach(([c, d]) => printLine(`  <span class="term-cmd">${c.padEnd(18)}</span><span class="term-muted">${d}</span>`));
+    },
+    clear: clearScreen,
+    cls: clearScreen,
+    version: () => printLine('<span class="term-ok">NOVA OS v12.0 Concept (Build 2026.08.05)</span>'),
+    date: () => printLine(new Date().toDateString()),
+    time: () => printLine(new Date().toLocaleTimeString()),
+    apps: () => {
+      Object.values(APPS).forEach(a => printLine(`  ${a.icon}  ${a.name.padEnd(18)} <span class="term-muted">${a.id}</span>`));
+    },
+    system: () => {
+      printLine('<span class="term-ok">System Information:</span>');
+      printLine(`  OS:         NOVA Windows 12 Concept`);
+      printLine(`  Platform:   ${navigator.platform}`);
+      printLine(`  CPU cores:  ${navigator.hardwareConcurrency || 'N/A'}`);
+      printLine(`  Memory:     ${navigator.deviceMemory ? navigator.deviceMemory + ' GB' : 'N/A'}`);
+      printLine(`  Language:   ${navigator.language}`);
+      printLine(`  Online:     ${navigator.onLine}`);
+      printLine(`  Screen:     ${screen.width}x${screen.height}`);
+      printLine(`  User agent: ${navigator.userAgent.substring(0, 80)}...`);
+    },
+    echo: (args) => printLine(escapeHtml(args.join(' '))),
+    whoami: () => printLine('user'),
+    hostname: () => printLine('nova-desktop'),
+    pwd: () => printLine('~/' + cwd),
+    ls: () => COMMANDS.files(),
+    dir: () => COMMANDS.files(),
+    files: () => {
+      const items = fsList(cwd);
+      if (items.length === 0) { printLine('<span class="term-muted">(empty)</span>'); return; }
+      items.forEach(i => {
+        const icon = i.type === 'folder' ? '📁' : '📄';
+        printLine(`  ${icon}  ${i.name}`);
+      });
+    },
+    cd: (args) => {
+      const p = args[0];
+      if (!p || p === '~') { cwd = 'Desktop'; return; }
+      if (p === '..') {
+        const parts = cwd.split('/');
+        if (parts.length > 1) { parts.pop(); cwd = parts.join('/') || 'Desktop'; }
+        return;
+      }
+      const target = p.startsWith('/') ? p.slice(1) : cwd + '/' + p;
+      const node = fsGet(target);
+      if (!node || node.type === 'file') { printLine(`<span class="term-err">cd: no such directory: ${escapeHtml(p)}</span>`); return; }
+      cwd = target;
+    },
+    mkdir: (args) => {
+      if (!args[0]) { printLine('<span class="term-err">mkdir: missing operand</span>'); return; }
+      fsSet(fsPath(cwd, args[0]), { type: 'folder' });
+      printLine(`<span class="term-ok">Created folder "${escapeHtml(args[0])}"</span>`);
+    },
+    touch: (args) => {
+      if (!args[0]) { printLine('<span class="term-err">touch: missing operand</span>'); return; }
+      fsSet(fsPath(cwd, args[0]), { type: 'file', content: '', size: 0, created: Date.now(), modified: Date.now() });
+      printLine(`<span class="term-ok">Created file "${escapeHtml(args[0])}"</span>`);
+    },
+    cat: (args) => {
+      if (!args[0]) { printLine('<span class="term-err">cat: missing operand</span>'); return; }
+      const node = fsGet(fsPath(cwd, args[0]));
+      if (!node) { printLine(`<span class="term-err">cat: ${escapeHtml(args[0])}: No such file</span>`); return; }
+      if (node.type === 'folder') { printLine(`<span class="term-err">cat: ${escapeHtml(args[0])}: Is a directory</span>`); return; }
+      printLine(escapeHtml(node.content || ''));
+    },
+    rm: (args) => {
+      if (!args[0]) { printLine('<span class="term-err">rm: missing operand</span>'); return; }
+      const path = fsPath(cwd, args[0]);
+      const node = fsGet(path);
+      if (!node) { printLine(`<span class="term-err">rm: ${escapeHtml(args[0])}: No such file or directory</span>`); return; }
+      fsSet(path, null);
+      printLine(`<span class="term-ok">Removed ${escapeHtml(args[0])}</span>`);
+    },
+    exit: () => Windows.close(state.id)
+  };
+
+  function runCommand(line) {
+    const parts = line.split(/\s+/);
+    const cmd = parts[0].toLowerCase();
+    const args = parts.slice(1);
+    const fn = COMMANDS[cmd];
+    if (!fn) { printLine(`<span class="term-err">Command not found: ${escapeHtml(cmd)}. Type "help" for list.</span>`); return; }
+    try { fn(args); }
+    catch (e) { printLine(`<span class="term-err">Error: ${escapeHtml(e.message)}</span>`); }
+  }
+
+  return {
+    onOpen() { setTimeout(() => input.focus(), 50); }
+  };
+}
+
+/* ============================================================
+   APP: CALCULATOR
+   ============================================================ */
+function buildCalculatorApp(container) {
+  const layout = el('div', { class: 'calc-layout' });
+  const display = el('div', { class: 'calc-display' });
+  const hist = el('div', { class: 'calc-history' });
+  const cur = el('div', { class: 'calc-current', text: '0' });
+  display.appendChild(hist);
+  display.appendChild(cur);
+  layout.appendChild(display);
+
+  const buttons = el('div', { class: 'calc-buttons' });
+  layout.appendChild(buttons);
+  container.appendChild(layout);
+
+  let current = '0', previous = null, op = null, justEval = false;
+
+  const grid = [
+    ['%', 'op'], ['CE', 'fn'], ['C', 'fn'], ['⌫', 'fn'],
+    ['1/x', 'fn'], ['x²', 'fn'], ['√x', 'fn'], ['÷', 'op'],
+    ['7', ''], ['8', ''], ['9', ''], ['×', 'op'],
+    ['4', ''], ['5', ''], ['6', ''], ['−', 'op'],
+    ['1', ''], ['2', ''], ['3', ''], ['+', 'op'],
+    ['±', 'fn'], ['0', ''], ['.', ''], ['=', 'eq']
+  ];
+  grid.forEach(([label, cls]) => {
+    const b = el('button', { class: 'calc-btn ' + cls, text: label, onclick: () => press(label) });
+    buttons.appendChild(b);
+  });
+
+  function updateDisplay() {
+    cur.textContent = current.length > 16 ? parseFloat(current).toExponential(8) : current;
+    hist.textContent = previous != null ? `${previous} ${op || ''}` : '';
+  }
+
+  function compute(a, b, op) {
+    a = parseFloat(a); b = parseFloat(b);
+    if (isNaN(a) || isNaN(b)) return 'Error';
+    let r;
+    switch (op) {
+      case '+': r = a + b; break;
+      case '−': r = a - b; break;
+      case '×': r = a * b; break;
+      case '÷': r = b === 0 ? NaN : a / b; break;
+      default: return b;
+    }
+    if (!isFinite(r)) return 'Error';
+    return String(+r.toFixed(12));
+  }
+
+  function press(k) {
+    if (/^[0-9]$/.test(k)) {
+      if (current === '0' || justEval) { current = k; justEval = false; }
+      else current += k;
+    } else if (k === '.') {
+      if (justEval) { current = '0'; justEval = false; }
+      if (!current.includes('.')) current += '.';
+    } else if (['+', '−', '×', '÷'].includes(k)) {
+      if (previous != null && op && !justEval) {
+        current = compute(previous, current, op);
+      }
+      previous = current;
+      op = k;
+      justEval = true;
+    } else if (k === '=') {
+      if (previous != null && op) {
+        const expr = `${previous} ${op} ${current} =`;
+        current = compute(previous, current, op);
+        hist.textContent = expr;
+        previous = null; op = null;
+        justEval = true;
+      }
+    } else if (k === 'C') {
+      current = '0'; previous = null; op = null; justEval = false;
+      hist.textContent = '';
+    } else if (k === 'CE') {
+      current = '0'; justEval = false;
+    } else if (k === '⌫') {
+      current = current.length > 1 ? current.slice(0, -1) : '0';
+    } else if (k === '±') {
+      current = current.startsWith('-') ? current.slice(1) : '-' + current;
+    } else if (k === '%') {
+      current = String(parseFloat(current) / 100);
+    } else if (k === '1/x') {
+      const v = parseFloat(current);
+      current = v === 0 ? 'Error' : String(1 / v);
+    } else if (k === 'x²') {
+      current = String(Math.pow(parseFloat(current), 2));
+    } else if (k === '√x') {
+      const v = parseFloat(current);
+      current = v < 0 ? 'Error' : String(Math.sqrt(v));
+    }
+    updateDisplay();
+  }
+
+  // Keyboard support
+  const keyHandler = (e) => {
+    if (!OS.windows.get(state.id) || !document.body.contains(layout)) {
+      document.removeEventListener('keydown', keyHandler);
+      return;
+    }
+    const active = OS.windows.get(state.id);
+    if (!active || active.element.classList.contains('minimized')) return;
+    if (OS.windowOrder[OS.windowOrder.length - 1] !== state.id) return;
+    const k = e.key;
+    if (/^[0-9.]$/.test(k)) press(k);
+    else if (k === '+') press('+');
+    else if (k === '-') press('−');
+    else if (k === '*') press('×');
+    else if (k === '/') { e.preventDefault(); press('÷'); }
+    else if (k === 'Enter' || k === '=') { e.preventDefault(); press('='); }
+    else if (k === 'Backspace') press('⌫');
+    else if (k === 'Escape') press('C');
+    else if (k === '%') press('%');
+  };
+  document.addEventListener('keydown', keyHandler);
+  updateDisplay();
+  return {
+    onClose() { document.removeEventListener('keydown', keyHandler); }
+  };
+}
+
+/* ============================================================
+   APP: PAINT
+   ============================================================ */
+function buildPaintApp(container, state) {
+  const layout = el('div', { class: 'paint-layout' });
+  const tools = el('div', { class: 'paint-tools' });
+  layout.appendChild(tools);
+
+  const toolDefs = [
+    { id: 'brush', icon: '🖌️', name: 'Brush' },
+    { id: 'eraser', icon: '🧽', name: 'Eraser' },
+    { id: 'line', icon: '📏', name: 'Line' },
+    { id: 'rect', icon: '▭', name: 'Rectangle' },
+    { id: 'circle', icon: '◯', name: 'Circle' }
+  ];
+  let currentTool = 'brush';
+  const toolButtons = {};
+  toolDefs.forEach(t => {
+    const b = el('div', { class: 'paint-tool' + (t.id === 'brush' ? ' active' : ''), text: t.icon, title: t.name, onclick: () => {
+      currentTool = t.id;
+      Object.values(toolButtons).forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+    }});
+    toolButtons[t.id] = b;
+    tools.appendChild(b);
+  });
+
+  tools.appendChild(el('div', { class: 'app-sep' }));
+
+  const colors = ['#000000', '#ffffff', '#e81123', '#ff8c00', '#ffb900', '#107c10', '#0078d4', '#5c2d91', '#e3008c', '#767676'];
+  let currentColor = '#000000';
+  const colorBtns = {};
+  colors.forEach((c, i) => {
+    const b = el('div', { class: 'paint-color' + (i === 0 ? ' active' : ''), style: { background: c }, onclick: () => {
+      currentColor = c;
+      Object.values(colorBtns).forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+    }});
+    colorBtns[c] = b;
+    tools.appendChild(b);
+  });
+
+  tools.appendChild(el('div', { class: 'app-sep' }));
+  tools.appendChild(el('span', { text: 'Size:', style: { fontSize: '12px' } }));
+  const sizeSlider = el('input', { type: 'range', class: 'paint-size-slider', min: 1, max: 40, value: 4 });
+  tools.appendChild(sizeSlider);
+
+  tools.appendChild(el('div', { class: 'app-sep' }));
+  const btnUndo = el('button', { class: 'app-btn', text: '↶ Undo', onclick: undo });
+  const btnRedo = el('button', { class: 'app-btn', text: '↷ Redo', onclick: redo });
+  const btnClear = el('button', { class: 'app-btn', text: '🗑️ Clear', onclick: clearCanvas });
+  const btnSave = el('button', { class: 'app-btn primary', text: '💾 Save PNG', onclick: savePng });
+  [btnUndo, btnRedo, btnClear, btnSave].forEach(b => tools.appendChild(b));
+
+  const wrap = el('div', { class: 'paint-canvas-wrap' });
+  const canvas = el('canvas', { id: 'paint-canvas-' + state.id, width: 900, height: 560 });
+  wrap.appendChild(canvas);
+  layout.appendChild(wrap);
+  container.appendChild(layout);
+
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const undoStack = [];
+  const redoStack = [];
+  saveState();
+
+  function saveState() {
+    undoStack.push(canvas.toDataURL());
+    if (undoStack.length > 30) undoStack.shift();
+    redoStack.length = 0;
+  }
+
+  function restoreImage(dataUrl) {
+    const img = new Image();
+    img.onload = () => {
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+    };
+    img.src = dataUrl;
+  }
+
+  function undo() {
+    if (undoStack.length <= 1) return;
+    redoStack.push(undoStack.pop());
+    restoreImage(undoStack[undoStack.length - 1]);
+  }
+
+  function redo() {
+    if (redoStack.length === 0) return;
+    const s = redoStack.pop();
+    undoStack.push(s);
+    restoreImage(s);
+  }
+
+  function clearCanvas() {
+    if (!confirm('Clear the canvas?')) return;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    saveState();
+  }
+
+  function savePng() {
+    const url = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url; a.download = 'nova-paint.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    Toast.show('Paint', 'Image saved', '🎨');
+  }
+
+  let drawing = false;
+  let startX, startY, snapshot;
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    return { x, y };
+  }
+
+  canvas.addEventListener('mousedown', (e) => {
+    drawing = true;
+    const p = getPos(e);
+    startX = p.x; startY = p.y;
+    snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    if (currentTool === 'brush' || currentTool === 'eraser') {
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = currentTool === 'eraser' ? '#ffffff' : currentColor;
+      ctx.lineWidth = parseInt(sizeSlider.value);
+    }
+  });
+
+  canvas.addEventListener('mousemove', (e) => {
+    if (!drawing) return;
+    const p = getPos(e);
+    if (currentTool === 'brush' || currentTool === 'eraser') {
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    } else {
+      ctx.putImageData(snapshot, 0, 0);
+      ctx.strokeStyle = currentColor;
+      ctx.fillStyle = currentColor;
+      ctx.lineWidth = parseInt(sizeSlider.value);
+      ctx.beginPath();
+      if (currentTool === 'line') {
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      } else if (currentTool === 'rect') {
+        ctx.strokeRect(startX, startY, p.x - startX, p.y - startY);
+      } else if (currentTool === 'circle') {
+        const r = Math.sqrt(Math.pow(p.x - startX, 2) + Math.pow(p.y - startY, 2));
+        ctx.arc(startX, startY, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+  });
+
+  const stopDraw = () => {
+    if (drawing) { drawing = false; saveState(); }
+  };
+  canvas.addEventListener('mouseup', stopDraw);
+  canvas.addEventListener('mouseleave', stopDraw);
+
+  return {
+    onResize() {}
+  };
+}
+
+/* ============================================================
+   APP: TASK MANAGER
+   ============================================================ */
+function buildTaskManagerApp(container, state) {
+  const layout = el('div', { class: 'tm-layout' });
+  const tabs = el('div', { class: 'tm-tabs' });
+  const content = el('div', { class: 'tm-content' });
+  layout.appendChild(tabs);
+  layout.appendChild(content);
+  container.appendChild(layout);
+
+  const tabDefs = [
+    { id: 'processes', name: 'Processes' },
+    { id: 'performance', name: 'Performance' },
+    { id: 'startup', name: 'Startup' },
+    { id: 'details', name: 'Details' }
+  ];
+  let activeTab = 'processes';
+  tabDefs.forEach(t => {
+    const tab = el('div', { class: 'tm-tab' + (t.id === activeTab ? ' active' : ''), text: t.name, onclick: () => {
+      activeTab = t.id;
+      tabs.querySelectorAll('.tm-tab').forEach(x => x.classList.remove('active'));
+      tab.classList.add('active');
+      render();
+    }});
+    tabs.appendChild(tab);
+  });
+
+  const perfHistory = { cpu: [], mem: [], disk: [], net: [] };
+  for (let i = 0; i < 20; i++) {
+    perfHistory.cpu.push(Math.random() * 30 + 5);
+    perfHistory.mem.push(Math.random() * 20 + 40);
+    perfHistory.disk.push(Math.random() * 15);
+    perfHistory.net.push(Math.random() * 10);
+  }
+
+  function render() {
+    content.innerHTML = '';
+    if (activeTab === 'processes') {
+      const table = el('table', { class: 'tm-proc-list' });
+      table.innerHTML = `<thead><tr>
+        <th>Name</th><th>CPU</th><th>Memory</th><th>Disk</th><th>Network</th><th>Status</th>
+      </tr></thead>`;
+      const tbody = el('tbody');
+      const list = [];
+      // Simulated system processes
+      list.push({ icon: '🖥️', name: 'NOVA Desktop', cpu: 0.3, mem: 42, disk: 0.1, net: 0, status: 'Running' });
+      list.push({ icon: '⚙️', name: 'System Services', cpu: 1.2, mem: 128, disk: 0.5, net: 0.2, status: 'Running' });
+      list.push({ icon: '🔒', name: 'Security Service', cpu: 0.1, mem: 28, disk: 0, net: 0, status: 'Running' });
+      list.push({ icon: '📡', name: 'Network Service', cpu: 0.2, mem: 18, disk: 0, net: 0.8, status: 'Running' });
+      // Open apps
+      OS.windows.forEach(w => {
+        const app = APPS[w.appId];
+        list.push({
+          icon: w.icon,
+          name: w.title,
+          cpu: (Math.random() * 5 + 0.5).toFixed(1),
+          mem: Math.round(Math.random() * 150 + 40),
+          disk: (Math.random() * 2).toFixed(1),
+          net: (Math.random() * 1).toFixed(1),
+          status: w.minimized ? 'Suspended' : 'Running'
+        });
+      });
+      list.forEach(p => {
+        const tr = el('tr');
+        tr.innerHTML = `
+          <td><div class="proc-name"><span class="proc-icon">${p.icon}</span>${escapeHtml(p.name)}</div></td>
+          <td><span class="tm-meter"><span class="tm-meter-fill" style="width:${Math.min(100, p.cpu * 10)}%"></span></span>${p.cpu}%</td>
+          <td>${p.mem} MB</td>
+          <td>${p.disk} MB/s</td>
+          <td>${p.net} Mbps</td>
+          <td>${p.status}</td>`;
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      content.appendChild(table);
+      content.appendChild(el('div', { style: { marginTop: '12px', fontSize: '11px', color: 'var(--text-muted)' }, text: '* Values are simulated for demonstration purposes' }));
+    } else if (activeTab === 'performance') {
+      // Add new samples
+      perfHistory.cpu.push(Math.random() * 60 + 10); perfHistory.cpu.shift();
+      perfHistory.mem.push(Math.random() * 20 + 45); perfHistory.mem.shift();
+      perfHistory.disk.push(Math.random() * 20); perfHistory.disk.shift();
+      perfHistory.net.push(Math.random() * 15); perfHistory.net.shift();
+
+      const grid = el('div', { class: 'tm-perf-grid' });
+      const cards = [
+        { title: 'CPU', value: perfHistory.cpu[perfHistory.cpu.length - 1].toFixed(1) + '%', history: perfHistory.cpu, max: 100, sub: `${navigator.hardwareConcurrency || '?'} cores (simulated)` },
+        { title: 'Memory', value: perfHistory.mem[perfHistory.mem.length - 1].toFixed(1) + '%', history: perfHistory.mem, max: 100, sub: `${(navigator.deviceMemory || 8)} GB total (simulated)` },
+        { title: 'Disk', value: perfHistory.disk[perfHistory.disk.length - 1].toFixed(1) + ' MB/s', history: perfHistory.disk, max: 100, sub: 'Virtual disk (simulated)' },
+        { title: 'Network', value: perfHistory.net[perfHistory.net.length - 1].toFixed(1) + ' Mbps', history: perfHistory.net, max: 50, sub: navigator.onLine ? 'Online' : 'Offline' }
+      ];
+      cards.forEach(c => {
+        const card = el('div', { class: 'tm-perf-card' });
+        card.appendChild(el('h4', { text: c.title }));
+        card.appendChild(el('div', { class: 'tm-perf-value', text: c.value }));
+        const chart = el('div', { class: 'tm-perf-chart' });
+        c.history.forEach(v => {
+          chart.appendChild(el('div', { class: 'tm-perf-bar', style: { height: Math.min(100, (v / c.max) * 100) + '%' } }));
+        });
+        card.appendChild(chart);
+        card.appendChild(el('div', { style: { fontSize: '11px', color: 'var(--text-muted)', marginTop: '6px' }, text: c.sub }));
+        grid.appendChild(card);
+      });
+      content.appendChild(grid);
+      content.appendChild(el('div', { style: { marginTop: '12px', fontSize: '11px', color: 'var(--text-muted)' }, text: '* Performance data is simulated' }));
+    } else if (activeTab === 'startup') {
+      const items = [
+        { icon: '🖥️', name: 'NOVA Desktop', pub: 'NOVA OS', impact: 'Low', enabled: true },
+        { icon: '🔒', name: 'Security Service', pub: 'NOVA OS', impact: 'None', enabled: true },
+        { icon: '📡', name: 'Network Service', pub: 'NOVA OS', impact: 'Low', enabled: true }
+      ];
+      const table = el('table', { class: 'tm-proc-list' });
+      table.innerHTML = '<thead><tr><th>Name</th><th>Publisher</th><th>Status</th><th>Impact</th></tr></thead>';
+      const tbody = el('tbody');
+      items.forEach(i => {
+        const tr = el('tr');
+        tr.innerHTML = `<td><div class="proc-name"><span class="proc-icon">${i.icon}</span>${i.name}</div></td><td>${i.pub}</td><td>${i.enabled ? 'Enabled' : 'Disabled'}</td><td>${i.impact}</td>`;
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      content.appendChild(table);
+    } else if (activeTab === 'details') {
+      const table = el('table', { class: 'tm-proc-list' });
+      table.innerHTML = '<thead><tr><th>PID</th><th>Name</th><th>CPU</th><th>Memory</th><th>Status</th></tr></thead>';
+      const tbody = el('tbody');
+      let pid = 1000;
+      OS.windows.forEach(w => {
+        const tr = el('tr');
+        tr.innerHTML = `<td>${pid++}</td><td>${escapeHtml(w.title)}</td><td>${(Math.random() * 5).toFixed(1)}%</td><td>${Math.round(Math.random() * 150 + 40)} MB</td><td>${w.minimized ? 'Suspended' : 'Running'}</td>`;
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      content.appendChild(table);
+    }
+  }
+
+  render();
+  const timer = setInterval(() => { if (activeTab === 'performance' && document.body.contains(container)) render(); }, 1500);
+
+  return {
+    onClose() { clearInterval(timer); }
+  };
+}
+
+/* ============================================================
+   APP: PHOTOS
+   ============================================================ */
+function buildPhotosApp(container) {
+  const layout = el('div', { style: { padding: '20px', height: '100%', overflow: 'auto' } });
+  layout.appendChild(el('h2', { text: '📸 Photos', style: { marginBottom: '16px' } }));
+  layout.appendChild(el('div', { class: 'settings-card-desc', text: 'Sample image gallery (placeholder gradients)' }));
+  const grid = el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '10px', marginTop: '16px' } });
+  const imgs = [
+    'linear-gradient(135deg,#667eea,#764ba2)',
+    'linear-gradient(135deg,#f093fb,#f5576c)',
+    'linear-gradient(135deg,#4facfe,#00f2fe)',
+    'linear-gradient(135deg,#43e97b,#38f9d7)',
+    'linear-gradient(135deg,#fa709a,#fee140)',
+    'linear-gradient(135deg,#30cfd0,#330867)'
+  ];
+  imgs.forEach((bg, i) => {
+    grid.appendChild(el('div', { style: { aspectRatio: '1', background: bg, borderRadius: '8px', cursor: 'pointer', boxShadow: 'var(--shadow-sm)' } }));
+  });
+  layout.appendChild(grid);
+  const upload = el('button', { class: 'app-btn primary', style: { marginTop: '16px' }, onclick: () => {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true;
+    inp.onchange = async () => {
+      for (const f of inp.files) {
+        const url = URL.createObjectURL(f);
+        grid.appendChild(el('div', { style: { aspectRatio: '1', background: `url(${url}) center/cover`, borderRadius: '8px' } }));
+      }
+      Toast.show('Photos', `Loaded ${inp.files.length} image(s)`, '📸');
+    };
+    inp.click();
+  }}, [el('span', { text: '📁 Add your photos' })]);
+  layout.appendChild(upload);
+  container.appendChild(layout);
+  return {};
+}
+
+/* ============================================================
+   APP: ABOUT
+   ============================================================ */
+function buildAboutApp(container) {
+  const layout = el('div', { style: { padding: '32px', textAlign: 'center' } });
+  layout.appendChild(el('div', { style: { fontSize: '80px', marginBottom: '16px' }, text: '⊞' }));
+  layout.appendChild(el('h1', { text: 'NOVA Windows 12 Concept', style: { fontSize: '28px', fontWeight: 300, marginBottom: '8px' } }));
+  layout.appendChild(el('div', { style: { color: 'var(--text-secondary)', marginBottom: '24px' }, text: 'Version 12.0 • Build 2026.08.05' }));
+  layout.appendChild(el('div', { style: { maxWidth: '500px', margin: '0 auto', lineHeight: '1.6', color: 'var(--text-secondary)' }, text: 'An original web-based simulation of a modern desktop operating system. Built with HTML5, CSS3 and vanilla JavaScript. No frameworks, no backend, no proprietary code.' }));
+  container.appendChild(layout);
+  return {};
+}
+
+/* ============================================================
+   GLOBAL EVENT WIRING
+   ============================================================ */
+function wireEvents() {
+  // Start button
+  $('#btn-start').addEventListener('click', (e) => {
+    e.stopPropagation();
+    StartMenu.toggle();
+  });
+
+  // Search button opens start
+  $('#btn-search').addEventListener('click', () => {
+    StartMenu.open();
+    $('#start-search').focus();
+  });
+
+  // Start menu search
+  $('#start-search').addEventListener('input', (e) => StartMenu.render(e.target.value));
+
+  // Click outside closes start/power/ctx
+  document.addEventListener('click', (e) => {
+    if (OS.startOpen && !e.target.closest('#start-menu') && !e.target.closest('#btn-start')) StartMenu.close();
+    if ($('#power-menu').classList.contains('open') && !e.target.closest('#power-menu') && !e.target.closest('#btn-power')) PowerMenu.hide();
+    if (!e.target.closest('.context-menu')) ContextMenu.hide();
+    if (OS.notifCenterOpen && !e.target.closest('#notif-center') && !e.target.closest('#btn-notif')) {
+      OS.notifCenterOpen = false;
+      $('#notif-center').classList.remove('open');
+    }
+    // Deselect desktop icons
+    if (!e.target.closest('.desk-icon')) $$('.desk-icon').forEach(i => i.classList.remove('selected'));
+  });
+
+  // Desktop right-click
+  $('#desktop').addEventListener('contextmenu', (e) => {
+    if (e.target.closest('.desk-icon') || e.target.closest('.window')) return;
+    e.preventDefault();
+    Desktop.showContextMenu(e.clientX, e.clientY);
+  });
+
+  // Power button
+  $('#btn-power').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const r = e.target.getBoundingClientRect();
+    PowerMenu.show(r.left, r.top);
+  });
+  $$('#power-menu .ctx-item').forEach(it => {
+    it.addEventListener('click', () => PowerMenu.action(it.dataset.action));
+  });
+
+  // Notifications
+  $('#btn-notif').addEventListener('click', (e) => {
+    e.stopPropagation();
+    Notifications.toggleCenter();
+  });
+  $('#btn-clear-notifs').addEventListener('click', () => Notifications.clear());
+
+  // System tray opens quick settings via notif center
+  $('#system-tray').addEventListener('click', (e) => {
+    e.stopPropagation();
+    Notifications.toggleCenter();
+  });
+
+  // Clock opens notif center
+  $('#clock').addEventListener('click', (e) => {
+    e.stopPropagation();
+    Notifications.toggleCenter();
+  });
+
+  // Task view
+  $('#btn-taskview').addEventListener('click', (e) => {
+    e.stopPropagation();
+    TaskView.toggle();
+  });
+  $('#task-view').addEventListener('click', (e) => {
+    if (e.target.id === 'task-view') TaskView.close();
+  });
+
+  // Fullscreen
+  $('#btn-fs').addEventListener('click', toggleFullscreen);
+
+  // Lock screen
+  $('#lock-screen').addEventListener('click', () => LockScreen.unlock());
+
+  // User profile in start menu -> settings
+  $('.user-profile').addEventListener('click', () => {
+    Windows.openOrFocus('settings', { section: 'about' });
+    StartMenu.close();
+  });
+
+  // All apps link
+  $('#start-all-apps').addEventListener('click', () => {
+    // Reveal all in the recommended section essentially
+    StartMenu.render('');
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    // Alt+Tab
+    if (e.altKey && e.key === 'Tab') {
+      e.preventDefault();
+      if (!AltTab.active) AltTab.open();
+      else if (e.shiftKey) AltTab.prev();
+      else AltTab.next();
+    }
+    // Meta (Windows) key
+    if (e.key === 'Meta' || e.key === 'OS') {
+      e.preventDefault();
+      StartMenu.toggle();
+    }
+  });
+
+  document.addEventListener('keyup', (e) => {
+    if (e.key === 'Alt' && AltTab.active) {
+      AltTab.close();
+    }
+    // Escape closes things
+    if (e.key === 'Escape') {
+      if (OS.taskViewOpen) TaskView.close();
+      else if (OS.startOpen) StartMenu.close();
+      else if (OS.notifCenterOpen) { OS.notifCenterOpen = false; $('#notif-center').classList.remove('open'); }
+      else if ($('#power-menu').classList.contains('open')) PowerMenu.hide();
+      else if (AltTab.active) { AltTab.active = false; $('#alt-tab').classList.remove('open'); }
+      ContextMenu.hide();
+    }
+    // Win+E
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'e') {
+      e.preventDefault();
+      Windows.openOrFocus('files');
+    }
+    // Win+D
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd') {
+      e.preventDefault();
+      const anyVisible = OS.windowOrder.some(id => {
+        const w = OS.windows.get(id);
+        return w && !w.minimized;
+      });
+      if (anyVisible) Windows.minimizeAll();
+      else Windows.restoreAll();
+    }
+    // Ctrl+Shift+Esc -> task manager
+    if (e.ctrlKey && e.shiftKey && e.key === 'Escape') {
+      e.preventDefault();
+      Windows.openOrFocus('taskmgr');
+    }
+    // Win+Left/Right/Up/Down snap
+    if (e.metaKey || (e.ctrlKey && e.altKey)) {
+      const last = OS.windowOrder[OS.windowOrder.length - 1];
+      if (!last) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); Windows.snap(last, 'left'); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); Windows.snap(last, 'right'); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); Windows.snap(last, 'max'); }
+      else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const w = OS.windows.get(last);
+        if (w && w.maximized) Windows.toggleMaximize(last);
+        else Windows.minimize(last);
+      }
+    }
+    // F11 fullscreen
+    if (e.key === 'F11') {
+      e.preventDefault();
+      toggleFullscreen();
+    }
+  });
+
+  // Resize handler
+  window.addEventListener('resize', () => {
+    OS.windows.forEach(w => {
+      if (w.maximized) {
+        w.width = window.innerWidth;
+        w.height = window.innerHeight - 48;
+        Windows._applyBounds(w);
+      }
+    });
+  });
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init() {
+  try {
+    Theme.apply();
+    Desktop.render();
+    Taskbar.render();
+    QuickSettings.init();
+    wireEvents();
+    updateClock();
+    setInterval(updateClock, 10000);
+
+    // Welcome notification
+    setTimeout(() => {
+      Notifications.add('Welcome to NOVA', 'Explore the Start menu, try the apps, and personalize your desktop.', '👋');
+    }, 600);
+
+    console.log('%c NOVA Windows 12 Concept ', 'background:#0078d4;color:white;font-size:16px;padding:6px 12px;border-radius:4px');
+    console.log('Simulated desktop OS. Try: Alt+Tab, Win+E, Win+D, right-click desktop.');
+  } catch (err) {
+    console.error('Init failed:', err);
+    document.body.innerHTML = `<div style="padding:40px;color:#c00;font-family:monospace"><h2>NOVA OS failed to initialize</h2><pre>${err.stack || err.message}</pre></div>`;
+  }
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+</script>
+</body>
+</html>
